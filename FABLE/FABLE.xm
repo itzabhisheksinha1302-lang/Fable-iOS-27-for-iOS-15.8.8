@@ -16,8 +16,10 @@ static UIView *FABLEFindIconImageView(UIView *view) {
 
 static void FABLEApplyIconPreferences(UIView *iconView) {
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
     NSInteger style = [prefs objectForKey:@"HomeIconStyle"] ? [prefs integerForKey:@"HomeIconStyle"] : 2;
     BOOL large = [prefs boolForKey:@"HomeLargeIcons"];
+    if (!enabled) { UIView *oldOverlay = [FABLEFindIconImageView(iconView) viewWithTag:0xFAB127]; [oldOverlay removeFromSuperview]; UIView *oldImage = FABLEFindIconImageView(iconView); oldImage.transform = CGAffineTransformIdentity; return; }
     UIView *imageView = nil;
     SEL imageSelector = NSSelectorFromString(@"iconImageView");
     if ([iconView respondsToSelector:imageSelector]) imageView = ((id (*)(id, SEL))objc_msgSend)(iconView, imageSelector);
@@ -64,7 +66,8 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
 - (void)layoutSubviews {
     %orig;
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
-    self.alpha = [prefs boolForKey:@"HomeHideLabels"] ? 0.0 : 1.0;
+    BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
+    self.alpha = (enabled && [prefs boolForKey:@"HomeHideLabels"]) ? 0.0 : 1.0;
 }
 %end
 
@@ -74,7 +77,8 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     NSInteger tag = 0xFAB128;
     FABLEGlassSurface *surface = (FABLEGlassSurface *)[self viewWithTag:tag];
-    if ([prefs boolForKey:@"HomeGlassWidgets"]) {
+    BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
+    if (enabled && [prefs boolForKey:@"LiquidGlassEnabled"] && [prefs boolForKey:@"HomeGlassWidgets"]) {
         if (!surface) {
             surface = [[FABLEGlassSurface alloc] initWithFrame:self.bounds];
             surface.tag = tag;
