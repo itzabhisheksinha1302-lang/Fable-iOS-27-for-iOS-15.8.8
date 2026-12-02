@@ -23,6 +23,7 @@
 @property (nonatomic, strong) UILabel *titleLabel;
 @property (nonatomic, strong) UILabel *subtitleLabel;
 @property (nonatomic, strong) UIImageView *symbolView;
+@property (nonatomic, copy) dispatch_block_t dismissBlock;
 @end
 
 @implementation FABLEDIslandController
@@ -108,6 +109,7 @@
     self.symbolView.frame = CGRectMake(14, 16, 25, 25);
 }
 - (void)showMusicTitle:(NSString *)title subtitle:(NSString *)subtitle {
+    if (self.dismissBlock) { dispatch_block_cancel(self.dismissBlock); self.dismissBlock = nil; }
     [self installIfNeeded];
     if (!self.pill) return;
     CGFloat width = MIN(300.0, self.window.bounds.size.width - 28.0);
@@ -130,9 +132,15 @@
     self.symbolView.image = [UIImage systemImageNamed:symbol];
     [self showMusicTitle:status subtitle:@""];
     self.symbolView.image = [UIImage systemImageNamed:symbol];
-    if (duration > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(duration * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self dismiss]; });
+    if (duration > 0) {
+        if (self.dismissBlock) dispatch_block_cancel(self.dismissBlock);
+        __weak typeof(self) weakSelf = self;
+        self.dismissBlock = dispatch_block_create(0, ^{ [weakSelf dismiss]; weakSelf.dismissBlock = nil; });
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(duration * NSEC_PER_SEC)), dispatch_get_main_queue(), self.dismissBlock);
+    }
 }
 - (void)dismiss {
+    if (self.dismissBlock) { dispatch_block_cancel(self.dismissBlock); self.dismissBlock = nil; }
     if (!self.pill) return;
     CGFloat width = MIN(126.0, self.window.bounds.size.width - 40.0);
     [UIView animateWithDuration:0.28 delay:0 usingSpringWithDamping:0.82 initialSpringVelocity:0.3 options:UIViewAnimationOptionCurveEaseInOut animations:^{
