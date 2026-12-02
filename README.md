@@ -1,45 +1,41 @@
 # FABLE iOS 27
 
-A rootless jailbreak tweak project aiming to recreate selected iOS 27-style system interfaces on iOS 15.8.8, targeting the iPhone 6s (arm64) and Dopamine/Sileo.
+A rootless jailbreak tweak project recreating selected iOS 27-inspired interfaces on iOS 15.8.8, targeting the arm64 iPhone 6s and Dopamine/Sileo.
 
-## Current status
+## Current build status
 
-The source now contains reusable UIKit blur materials; a main customiser; Lock Screen and Home Screen preview studios; a paged Control Centre preview; a Siri-style orb with a Gemini network client and Keychain key storage; a compact software-island UI with system music playback observation; SpringBoard icon-style, label-visibility and dock-material hooks; and experimental tab-bar/alert styling hooks for selected Apple apps. This is still an early development source package: it has not yet been compiled successfully in CI or tested on an iPhone 6s, and no tested Debian package has been released.
+- GitHub Actions has successfully compiled, packaged and uploaded a rootless Debian package for the current main-branch source.
+- The workflow artifact is a build output, not a device-tested release.
+- The tweak has **not** yet been verified on a physical iPhone 6s running iOS 15.8.8. SpringBoard hooks and private-class integrations remain experimental.
+- The project uses UIKit blur, tint, borders and animation to create a real backdrop-blur glass appearance compatible with iOS 15. It does not contain Apple's proprietary future iOS 27 material or frameworks.
 
-## Build environment
+## Implemented source modules
 
-- Theos
-- iOS SDK with iOS 15.0 deployment target
-- arm64 architecture
-- Rootless package scheme
-- Dopamine jailbreak
-- Sileo package manager
+- **Lock Screen Studio:** draggable clock/date/widget preview, draggable notification-stack preview, clock size/width/height/colour controls, Classic/Glass/Bold styling and saved layout preferences. A long-press hook on the native Lock Screen date view attempts to open the editor. Native notification replacement, real widget hosting and wallpaper depth segmentation are still pending.
+- **Home Screen Studio:** Normal/Tinted/Glass/Dark icon modes, large-icon and label controls, wallpaper dimming and a separate glass-dock preference. Experimental SpringBoard hooks apply selected icon, label, wallpaper and dock treatments. Native widgets and App Library integration remain pending.
+- **Control Centre Studio:** paged glass panel, persistent additional pages, user-addable Torch/Timer/Brightness/Volume controls on custom pages, saved page/control selections, working brightness and volume controls, and torch/timer actions. Most stock-radio tiles are visual previews; native Control Centre replacement and resizable tile shapes remain pending.
+- **Dynamic Island:** notchless-device software capsule positioned below the status bar; Now Playing title/artist/artwork; expandable previous/play-pause/next controls; torch/charging status; and a countdown timer whose end time is saved and restored after SpringBoard restarts. This is an overlay, not hardware Dynamic Island or Apple's Live Activities framework.
+- **Apple Intelligence & Siri:** Siri-style orb and Gemini online request UI. The user supplies their own API key, stored in iOS Keychain. Network access is required for responses; no offline language model is bundled.
+- **Native app styling:** experimental UITabBar blur/tint and UIAlertController corner/border styling for selected Apple apps. Protected system permission sheets are not all covered.
 
-Build with:
+## Build
+
+Requirements: Theos and an iOS SDK, arm64 target, iOS 15.0 deployment target, rootless package scheme, and a Dopamine-compatible rootless jailbreak environment.
+
+Build locally with:
 
     make package
 
-The package should be generated under `packages/`. A GitHub Actions workflow also builds the rootless package on pushes to `main` and stores the `.deb` as a short-lived workflow artifact when the build succeeds.
+The package is generated under packages/. GitHub Actions builds on pushes to main, verifies the .deb, and uploads it as the FABLE-rootless-deb workflow artifact. Workflow artifacts expire; they are not permanent GitHub Releases.
 
-## Planned modules
+## Compatibility and limitations
 
-- Lock Screen Studio: draggable clock/date/widget preview, clock size/width/height/colour controls and saved layout preferences. Not yet connected to the real Lock Screen.
-- Home Screen Studio: icon-style selection, label/large-icon toggles, wallpaper dimming, dock/widget preview and saved preferences. SpringBoard icon appearance, large-icon scaling, label visibility and dock material hooks are present; widgets and App Library remain preview-only. These private-class hooks are experimental and not device-verified.
-- Control Centre Studio: paged glass control preview, add-page interaction and tappable preview tiles with saved visual on/off states. These do not toggle the iPhone hardware radios or system settings.
-- Dynamic Island: software capsule; tap displays available Now Playing metadata, torch state or charging state; long-press opens the customiser. No media transport buttons or timer/notification activity integration yet.
-- Native app UI: experimental UITabBar blur/tint and UIAlertController corner styling in selected Apple apps. Does not restyle every protected system permission sheet.
-- Intelligence: animated orb and Gemini generateContent request. User-provided API key is stored in Keychain; responses require internet access. The request targets Gemini 3.8 Flash. No offline language model is bundled.
+- iPhone 6s has a 4.7-inch, notchless display. FABLE's capsule is deliberately a small software overlay and must not assume Dynamic Island hardware.
+- iOS 15 does not provide the newer Lock Screen widget/editor system or Live Activities APIs. Those experiences need custom compatible interfaces and carefully scoped integration.
+- UIKit UIVisualEffectView blur is used for actual system backdrop blur, with additional tint and highlight layers. This is a genuine blur-based glass treatment, not the proprietary native material from a later iOS release.
+- Private SpringBoard classes and app-specific hooks are version-sensitive. Build success does not prove runtime compatibility.
+- The iPhone 6s has limited memory and graphics performance; avoid stacking expensive blur surfaces across the entire interface.
 
-## Compatibility notes
+## Safe testing
 
-- iPhone 6s is a notchless 4.7-inch device. The Island must respect the existing status-bar layout and must not assume Dynamic Island hardware.
-- iOS 15 does not provide newer Lock Screen widget/editor or Live Activities APIs. FABLE needs custom compatible UI and carefully scoped SpringBoard integration.
-- Long-press the simulated Island to open FABLE Customise. From there, open Lock Screen Studio, Home Screen Studio, Control Centre Studio or Apple Intelligence & Siri.
-- Tap the simulated Island to display Now Playing metadata, torch-on status or charging status when available. This is an information display, not a full set of playback controls or Live Activities.
-- Preference values are saved, but the preview studios do not yet apply all their settings to native SpringBoard surfaces.
-- Glass panels use UIKit's actual UIBlurEffect backdrop material plus tint and edge highlights. This is genuine system blur, but it is not Apple's proprietary future iOS 27 material implementation. Blur must be used selectively because the iPhone 6s has limited memory and GPU resources.
-- Private SpringBoard APIs are version-sensitive. Every hook must be validated on the target iOS build before release.
-
-## Recovery
-
-Test with a known recovery path and keep a way to disable or uninstall the tweak if SpringBoard fails to launch. Back up the device before installing experimental builds.
+Back up the device first. Keep a reliable way to disable or uninstall the tweak if SpringBoard becomes unstable. Test on the target iOS version before treating any experimental hook as release-ready.
