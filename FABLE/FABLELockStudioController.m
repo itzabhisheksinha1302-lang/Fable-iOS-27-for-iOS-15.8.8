@@ -15,7 +15,12 @@
 - (void)drag:(UIPanGestureRecognizer *)g {
     UIView *parent=self.superview;
     CGPoint delta=[g translationInView:parent];
-    self.center=CGPointMake(self.center.x+delta.x,self.center.y+delta.y);
+    CGPoint next=CGPointMake(self.center.x+delta.x,self.center.y+delta.y);
+    CGFloat halfW=self.bounds.size.width*self.transform.a/2.0;
+    CGFloat halfH=self.bounds.size.height*self.transform.d/2.0;
+    next.x=MIN(parent.bounds.size.width-halfW,MAX(halfW,next.x));
+    next.y=MIN(parent.bounds.size.height-halfH,MAX(halfH,next.y));
+    self.center=next;
     [g setTranslation:CGPointZero inView:parent];
 }
 @end
@@ -82,6 +87,15 @@
     NSArray *keys=@[@"LockDateFrame",@"LockClockFrame",@"LockWidgetFrame"];
     NSArray *items=@[self.date,self.clock,self.widget];
     for (NSInteger i=0;i<keys.count;i++) { NSString *value=[d stringForKey:keys[i]]; FABLEDraggablePreviewItem *item=(FABLEDraggablePreviewItem *)items[i]; if (value.length) item.frame=CGRectFromString(value); }
+    NSString *notificationFrame=[d stringForKey:@"LockNotificationStackFrame"];
+    if (notificationFrame.length) {
+        CGRect saved=CGRectFromString(notificationFrame);
+        if (!CGRectIsEmpty(saved) && !CGRectIsNull(saved)) {
+            saved.origin.x=MIN(self.wallpaper.bounds.size.width-saved.size.width,MAX(0,saved.origin.x));
+            saved.origin.y=MIN(self.wallpaper.bounds.size.height-saved.size.height,MAX(0,saved.origin.y));
+            self.notificationStack.frame=saved;
+        }
+    }
     [self updatePreview];
 }
 - (void)dragNotificationStack:(UIPanGestureRecognizer *)gesture {
