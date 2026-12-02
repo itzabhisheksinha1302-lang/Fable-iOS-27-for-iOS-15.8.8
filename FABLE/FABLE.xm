@@ -1,8 +1,64 @@
 #import <UIKit/UIKit.h>
 #import "FABLEPreferences.h"
 #import "FABLEDIslandController.h"
+#import <objc/message.h>
+#import <objc/runtime.h>
+
+static UIView *FABLEFindIconImageView(UIView *view) {
+    for (UIView *child in view.subviews) {
+        if ([child isKindOfClass:UIImageView.class] && child.bounds.size.width >= 24 && child.bounds.size.height >= 24) return child;
+        UIView *nested = FABLEFindIconImageView(child);
+        if (nested) return nested;
+    }
+    return nil;
+}
+
+static void FABLEApplyIconPreferences(UIView *iconView) {
+    NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    NSInteger style = [prefs objectForKey:@"HomeIconStyle"] ? [prefs integerForKey:@"HomeIconStyle"] : 2;
+    BOOL large = [prefs boolForKey:@"HomeLargeIcons"];
+    UIView *imageView = nil;
+    SEL imageSelector = NSSelectorFromString(@"iconImageView");
+    if ([iconView respondsToSelector:imageSelector]) imageView = ((id (*)(id, SEL))objc_msgSend)(iconView, imageSelector);
+    if (![imageView isKindOfClass:UIView.class]) imageView = FABLEFindIconImageView(iconView);
+    if (!imageView) return;
+
+    imageView.transform = CGAffineTransformMakeScale(large ? 1.06 : 1.0, large ? 1.06 : 1.0);
+    UIView *overlay = [imageView viewWithTag:0xFAB127];
+    if (style == 2) {
+        if (!overlay) {
+            overlay = [[UIView alloc] initWithFrame:imageView.bounds];
+            overlay.tag = 0xFAB127;
+            overlay.userInteractionEnabled = NO;
+            overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+            overlay.layer.cornerRadius = 14.0;
+            overlay.layer.borderWidth = 0.7;
+            overlay.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.62].CGColor;
+            [imageView addSubview:overlay];
+        }
+        overlay.backgroundColor = [UIColor colorWithWhite:1 alpha:0.07];
+        overlay.hidden = NO;
+        imageView.layer.cornerRadius = 14.0;
+        imageView.clipsToBounds = YES;
+    } else if (overlay) {
+        [overlay removeFromSuperview];
+        imageView.layer.borderWidth = 0;
+        imageView.clipsToBounds = NO;
+    }
+    if (style == 1) imageView.tintColor = [UIColor colorWithRed:0.30 green:0.56 blue:0.98 alpha:1];
+    else if (style == 3) imageView.tintColor = [UIColor colorWithWhite:0.94 alpha:1];
+    else imageView.tintColor = UIColor.whiteColor;
+}
+
 
 %group FABLESpringBoard
+%hook SBIconView
+- (void)layoutSubviews {
+    %orig;
+    FABLEApplyIconPreferences(self);
+}
+%end
+
 %hook SpringBoard
 - (void)applicationDidFinishLaunching:(id)application {
     %orig;
