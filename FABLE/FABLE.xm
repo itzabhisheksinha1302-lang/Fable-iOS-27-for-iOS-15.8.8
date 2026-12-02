@@ -3,6 +3,7 @@
 #import "FABLEDIslandController.h"
 #import "FABLEGlassSurface.h"
 #import "FABLELockStudioController.h"
+#import "FABLELockPullSheetController.h"
 #import <objc/message.h>
 #import <objc/runtime.h>
 
@@ -15,6 +16,7 @@
     UIView *source = gesture.view;
     UIWindow *window = source.window;
     if (!window) return;
+    [[FABLELockPullSheetController shared] installInWindow:window];
     [[FABLELockStudioController shared] presentFromWindow:window];
 }
 @end

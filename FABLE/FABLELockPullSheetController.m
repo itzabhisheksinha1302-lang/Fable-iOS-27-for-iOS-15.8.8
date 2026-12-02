@@ -1,0 +1,143 @@
+#import "FABLELockPullSheetController.h"
+#import "FABLEGlassSurface.h"
+#import <objc/runtime.h>
+
+static char kFABLEPullSheetControllerKey;
+
+@interface FABLELockPullSheetController ()
+@property(nonatomic,weak) UIWindow *window;
+@property(nonatomic,strong) FABLEGlassSurface *sheet;
+@property(nonatomic,strong) UIView *grabber;
+@property(nonatomic,strong) UILabel *titleLabel;
+@property(nonatomic,strong) UILabel *subtitleLabel;
+@property(nonatomic,assign) BOOL isOpen;
+@end
+
+@implementation FABLELockPullSheetController
+
++ (instancetype)shared {
+    static FABLELockPullSheetController *controller;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ controller=[FABLELockPullSheetController new]; });
+    return controller;
+}
+
+- (void)installInWindow:(UIWindow *)window {
+    if (!window) return;
+    FABLELockPullSheetController *existing=objc_getAssociatedObject(window,&kFABLEPullSheetControllerKey);
+    if (existing) return;
+    self.window=window;
+    CGFloat width=MIN(window.bounds.size.width-16.0,420.0);
+    CGFloat height=252.0;
+    self.sheet=[[FABLEGlassSurface alloc] initWithFrame:CGRectMake((window.bounds.size.width-width)/2.0,window.bounds.size.height+18.0,width,height)];
+    self.sheet.cornerRadius=32.0;
+    self.sheet.tintColor=[UIColor colorWithWhite:1.0 alpha:0.17];
+    self.sheet.highlightOpacity=0.34;
+    self.sheet.layer.cornerRadius=32.0;
+    self.sheet.layer.maskedCorners=kCALayerMinXMinYCorner|kCALayerMaxXMinYCorner|kCALayerMinXMaxYCorner|kCALayerMaxXMaxYCorner;
+    self.sheet.layer.borderWidth=0.75;
+    self.sheet.layer.borderColor=[UIColor colorWithWhite:1.0 alpha:0.34].CGColor;
+    self.sheet.clipsToBounds=YES;
+    [self.sheet applyMaterial];
+    self.sheet.userInteractionEnabled=YES;
+    self.sheet.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleTopMargin;
+    [window addSubview:self.sheet];
+
+    self.grabber=[[UIView alloc] initWithFrame:CGRectMake((width-38.0)/2.0,11.0,38.0,5.0)];
+    self.grabber.backgroundColor=[UIColor colorWithWhite:1.0 alpha:0.72];
+    self.grabber.layer.cornerRadius=2.5;
+    [self.sheet addSubview:self.grabber];
+
+    self.titleLabel=[[UILabel alloc] initWithFrame:CGRectMake(22.0,30.0,width-44.0,27.0)];
+    self.titleLabel.text=@"Your Lock Screen";
+    self.titleLabel.font=[UIFont systemFontOfSize:20.0 weight:UIFontWeightSemibold];
+    self.titleLabel.textColor=UIColor.labelColor;
+    [self.sheet addSubview:self.titleLabel];
+
+    self.subtitleLabel=[[UILabel alloc] initWithFrame:CGRectMake(22.0,57.0,width-44.0,18.0)];
+    self.subtitleLabel.text=@"A little space for what matters";
+    self.subtitleLabel.font=[UIFont systemFontOfSize:11.0 weight:UIFontWeightRegular];
+    self.subtitleLabel.textColor=UIColor.secondaryLabelColor;
+    [self.sheet addSubview:self.subtitleLabel];
+
+    NSArray *symbols=@[@"cloud.sun.fill",@"calendar",@"battery.100percent"];
+    NSArray *titles=@[@"Weather",@"Calendar",@"Battery"];
+    NSArray *details=@[@"Local preview",@"Upcoming",@"Device level"];
+    CGFloat gap=9.0;
+    CGFloat cardWidth=(width-44.0-gap*2.0)/3.0;
+    for (NSInteger i=0;i<3;i++) {
+        CGFloat x=22.0+i*(cardWidth+gap);
+        FABLEGlassSurface *tile=[[FABLEGlassSurface alloc] initWithFrame:CGRectMake(x,91.0,cardWidth,111.0)];
+        tile.cornerRadius=19.0;
+        tile.tintColor=[UIColor colorWithWhite:1.0 alpha:0.14];
+        tile.highlightOpacity=0.22;
+        tile.layer.borderWidth=0.55;
+        tile.layer.borderColor=[UIColor colorWithWhite:1.0 alpha:0.22].CGColor;
+        [tile applyMaterial];
+        [self.sheet addSubview:tile];
+
+        UIImageView *symbol=[[UIImageView alloc] initWithImage:[UIImage systemImageNamed:symbols[i]]];
+        symbol.frame=CGRectMake(12.0,12.0,24.0,24.0);
+        symbol.contentMode=UIViewContentModeScaleAspectFit;
+        symbol.tintColor=[UIColor colorWithRed:0.35 green:0.68 blue:1.0 alpha:1.0];
+        [tile addSubview:symbol];
+
+        UILabel *name=[[UILabel alloc] initWithFrame:CGRectMake(10.0,49.0,cardWidth-20.0,17.0)];
+        name.text=titles[i];
+        name.font=[UIFont systemFontOfSize:11.0 weight:UIFontWeightSemibold];
+        name.textColor=UIColor.labelColor;
+        [tile addSubview:name];
+
+        UILabel *detail=[[UILabel alloc] initWithFrame:CGRectMake(10.0,68.0,cardWidth-20.0,26.0)];
+        detail.text=details[i];
+        detail.font=[UIFont systemFontOfSize:9.0];
+        detail.textColor=UIColor.secondaryLabelColor;
+        detail.numberOfLines=2;
+        [tile addSubview:detail];
+    }
+
+    UILabel *footer=[[UILabel alloc] initWithFrame:CGRectMake(22.0,214.0,width-44.0,20.0)];
+    footer.text=@"Swipe down to close";
+    footer.textAlignment=NSTextAlignmentCenter;
+    footer.font=[UIFont systemFontOfSize:10.0 weight:UIFontWeightMedium];
+    footer.textColor=UIColor.secondaryLabelColor;
+    [self.sheet addSubview:footer];
+
+    UIPanGestureRecognizer *pan=[[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handlePull:)];
+    pan.delegate=self;
+    pan.cancelsTouchesInView=NO;
+    [window addGestureRecognizer:pan];
+    objc_setAssociatedObject(window,&kFABLEPullSheetControllerKey,self,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
+    if (!self.window) return NO;
+    CGPoint point=[touch locationInView:self.window];
+    if (self.isOpen) return CGRectContainsPoint(self.sheet.frame,point);
+    return point.y>=self.window.bounds.size.height-42.0;
+}
+
+- (void)handlePull:(UIPanGestureRecognizer *)gesture {
+    if (gesture.state!=UIGestureRecognizerStateEnded) return;
+    CGPoint translation=[gesture translationInView:self.window];
+    CGPoint velocity=[gesture velocityInView:self.window];
+    if (!self.isOpen && (translation.y < -48.0 || velocity.y < -520.0)) {
+        [self setOpen:YES];
+    } else if (self.isOpen && (translation.y > 58.0 || velocity.y > 520.0)) {
+        [self setOpen:NO];
+    }
+}
+
+- (void)setOpen:(BOOL)open {
+    if (!self.window || self.isOpen==open) return;
+    self.isOpen=open;
+    CGFloat width=MIN(self.window.bounds.size.width-16.0,420.0);
+    CGFloat height=252.0;
+    CGFloat x=(self.window.bounds.size.width-width)/2.0;
+    CGFloat y=open ? self.window.bounds.size.height-height-8.0 : self.window.bounds.size.height+18.0;
+    [UIView animateWithDuration:0.48 delay:0.0 usingSpringWithDamping:0.86 initialSpringVelocity:0.25 options:UIViewAnimationOptionBeginFromCurrentState|UIViewAnimationOptionAllowUserInteraction animations:^{
+        self.sheet.frame=CGRectMake(x,y,width,height);
+    } completion:nil];
+}
+
+@end
