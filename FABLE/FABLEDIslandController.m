@@ -5,6 +5,18 @@
 #import <MediaPlayer/MediaPlayer.h>
 #import <AVFoundation/AVFoundation.h>
 
+@interface FABLEPassthroughWindow : UIWindow
+@property(nonatomic,weak) UIView *interactiveView;
+@end
+@implementation FABLEPassthroughWindow
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
+    UIView *hit=[super hitTest:point withEvent:event];
+    if (!hit || hit==self.rootViewController.view) return nil;
+    if (self.interactiveView && (hit==self.interactiveView || [hit isDescendantOfView:self.interactiveView])) return hit;
+    return nil;
+}
+@end
+
 @interface FABLEDIslandController ()
 @property (nonatomic, strong) UIWindow *window;
 @property (nonatomic, strong) FABLEGlassSurface *pill;
@@ -46,7 +58,7 @@
         if ([candidate isKindOfClass:UIWindowScene.class]) { scene = (UIWindowScene *)candidate; break; }
     }
     if (!scene) return;
-    self.window = [[UIWindow alloc] initWithWindowScene:scene];
+    self.window = (UIWindow *)[[FABLEPassthroughWindow alloc] initWithWindowScene:scene];
     self.window.frame = scene.coordinateSpace.bounds;
     self.window.windowLevel = UIWindowLevelStatusBar + 1;
     self.window.backgroundColor = UIColor.clearColor;
@@ -79,6 +91,7 @@
     self.symbolView.contentMode = UIViewContentModeScaleAspectFit;
     self.symbolView.alpha = 0;
     [self.pill addSubview:self.symbolView];
+    ((FABLEPassthroughWindow *)self.window).interactiveView = self.pill;
     self.window.hidden = NO;
 }
 - (void)layoutExpandedContent {
