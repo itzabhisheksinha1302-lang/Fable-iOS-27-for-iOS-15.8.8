@@ -1,6 +1,7 @@
 #import <UIKit/UIKit.h>
 #import "FABLEPreferences.h"
 #import "FABLEDIslandController.h"
+#import "FABLEGlassSurface.h"
 #import <objc/message.h>
 #import <objc/runtime.h>
 
@@ -56,6 +57,38 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
 - (void)layoutSubviews {
     %orig;
     FABLEApplyIconPreferences(self);
+}
+%end
+
+%hook SBIconLabelView
+- (void)layoutSubviews {
+    %orig;
+    NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    self.alpha = [prefs boolForKey:@"HomeHideLabels"] ? 0.0 : 1.0;
+}
+%end
+
+%hook SBDockView
+- (void)layoutSubviews {
+    %orig;
+    NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    NSInteger tag = 0xFAB128;
+    FABLEGlassSurface *surface = (FABLEGlassSurface *)[self viewWithTag:tag];
+    if ([prefs boolForKey:@"HomeGlassWidgets"]) {
+        if (!surface) {
+            surface = [[FABLEGlassSurface alloc] initWithFrame:self.bounds];
+            surface.tag = tag;
+            surface.cornerRadius = 22.0;
+            surface.tintColor = [UIColor colorWithWhite:1 alpha:0.16];
+            surface.highlightOpacity = 0.30;
+            surface.userInteractionEnabled = NO;
+            surface.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+            [self insertSubview:surface atIndex:0];
+        }
+        [surface applyMaterial];
+    } else if (surface) {
+        [surface removeFromSuperview];
+    }
 }
 %end
 
