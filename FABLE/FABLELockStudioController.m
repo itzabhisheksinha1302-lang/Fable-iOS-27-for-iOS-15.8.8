@@ -64,7 +64,7 @@
     self.hueSlider=[self slider:@"Clock colour" min:0 max:1 val:0.58 y:y width:w]; y+=46;
     self.style=[[UISegmentedControl alloc] initWithItems:@[@"Classic",@"Glass",@"Bold"]]; self.style.frame=CGRectMake(18,y,w-36,30); [self.card addSubview:self.style]; [self.style addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged]; y+=42;
     [self loadSavedValues];
-    UIButton *save=[UIButton buttonWithType:UIButtonTypeSystem]; save.frame=CGRectMake(18,h-48,w-36,36); save.backgroundColor=[UIColor colorWithRed:0.12 green:0.48 blue:0.98 alpha:1]; save.layer.cornerRadius=14; [save setTitle:@"Save layout" forState:UIControlStateNormal]; [save setTitleColor:UIColor.whiteColor forState:UIControlStateNormal]; [save addTarget:self action:@selector(save) forControlEvents:UIControlEventTouchUpInside]; [self.card addSubview:save];
+    UIButton *save=[UIButton buttonWithType:UIButtonTypeSystem]; save.frame=CGRectMake(18,h-42,w-36,34); save.backgroundColor=[UIColor colorWithRed:0.12 green:0.48 blue:0.98 alpha:1]; save.layer.cornerRadius=14; [save setTitle:@"Save layout" forState:UIControlStateNormal]; [save setTitleColor:UIColor.whiteColor forState:UIControlStateNormal]; [save addTarget:self action:@selector(save) forControlEvents:UIControlEventTouchUpInside]; [self.card addSubview:save];
 }
 - (UISlider *)slider:(NSString *)name min:(float)min max:(float)max val:(float)val y:(CGFloat)y width:(CGFloat)w {
     UILabel *l=[[UILabel alloc] initWithFrame:CGRectMake(18,y,w-36,15)]; l.text=name; l.font=[UIFont systemFontOfSize:11 weight:UIFontWeightMedium]; l.textColor=UIColor.labelColor; [self.card addSubview:l];
