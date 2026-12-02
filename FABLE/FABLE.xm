@@ -23,8 +23,10 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
     NSInteger style = [prefs objectForKey:@"HomeIconStyle"] ? [prefs integerForKey:@"HomeIconStyle"] : 2;
+    BOOL glassEnabled = ![prefs objectForKey:@"LiquidGlassEnabled"] || [prefs boolForKey:@"LiquidGlassEnabled"];
     BOOL large = [prefs boolForKey:@"HomeLargeIcons"];
-    if (!enabled) { UIView *oldOverlay = [FABLEFindIconImageView(iconView) viewWithTag:0xFAB127]; [oldOverlay removeFromSuperview]; UIView *oldImage = FABLEFindIconImageView(iconView); oldImage.transform = CGAffineTransformIdentity; return; }
+    if (!enabled) { UIView *oldImage = FABLEFindIconImageView(iconView); [[oldImage viewWithTag:0xFAB127] removeFromSuperview]; oldImage.transform = CGAffineTransformIdentity; oldImage.layer.cornerRadius = 0; oldImage.clipsToBounds = NO; return; }
+    if (!glassEnabled && style == 2) style = 0;
     UIView *imageView = nil;
     SEL imageSelector = NSSelectorFromString(@"iconImageView");
     if ([iconView respondsToSelector:imageSelector]) imageView = ((id (*)(id, SEL))objc_msgSend)(iconView, imageSelector);
