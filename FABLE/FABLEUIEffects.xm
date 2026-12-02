@@ -192,8 +192,6 @@ static void FABLERestoreAlertAppearance(UIView *view) {
 %end
 %end
 
-%end
-
 // The iOS keyboard is hosted by SpringBoard on iOS 15. Keep this hook in
 // SpringBoard as well as the selected app processes so the keyboard window
 // can actually receive the per-key glass treatment.
