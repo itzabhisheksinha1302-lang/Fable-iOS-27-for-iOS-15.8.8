@@ -26,6 +26,7 @@
 @property(nonatomic,strong) FABLEDraggablePreviewItem *clock;
 @property(nonatomic,strong) FABLEDraggablePreviewItem *date;
 @property(nonatomic,strong) FABLEDraggablePreviewItem *widget;
+@property(nonatomic,strong) FABLEGlassSurface *notificationStack;
 @property(nonatomic,strong) UISlider *sizeSlider;
 @property(nonatomic,strong) UISlider *hueSlider;
 @property(nonatomic,strong) UISlider *widthSlider;
@@ -48,9 +49,13 @@
     self.wallpaper.backgroundColor=[UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *t){return t.userInterfaceStyle==UIUserInterfaceStyleDark?[UIColor colorWithRed:0.12 green:0.18 blue:0.30 alpha:1]:[UIColor colorWithRed:0.36 green:0.53 blue:0.70 alpha:1];}];
     self.wallpaper.layer.cornerRadius=24; self.wallpaper.clipsToBounds=YES; [self.card addSubview:self.wallpaper];
     CAGradientLayer *g=[CAGradientLayer layer]; g.frame=self.wallpaper.bounds; g.colors=@[(id)[UIColor colorWithRed:0.2 green:0.34 blue:0.56 alpha:1].CGColor,(id)[UIColor colorWithRed:0.72 green:0.62 blue:0.72 alpha:1].CGColor]; [self.wallpaper.layer insertSublayer:g atIndex:0];
-    self.date=[[FABLEDraggablePreviewItem alloc] initWithFrame:CGRectMake(24,24,w-84,22)]; self.date.text=@"Wednesday, December 2"; self.date.textAlignment=NSTextAlignmentCenter; self.date.font=[UIFont systemFontOfSize:12 weight:UIFontWeightMedium]; self.date.textColor=UIColor.whiteColor; [self.wallpaper addSubview:self.date];
-    self.clock=[[FABLEDraggablePreviewItem alloc] initWithFrame:CGRectMake(12,54,w-60,105)]; self.clock.text=@"9:41"; self.clock.textAlignment=NSTextAlignmentCenter; self.clock.font=[UIFont systemFontOfSize:76 weight:UIFontWeightLight]; self.clock.textColor=UIColor.whiteColor; [self.wallpaper addSubview:self.clock];
-    self.widget=[[FABLEDraggablePreviewItem alloc] initWithFrame:CGRectMake(24,255,w-84,58)]; self.widget.text=@"＋  Add widgets"; self.widget.textAlignment=NSTextAlignmentCenter; self.widget.font=[UIFont systemFontOfSize:14 weight:UIFontWeightSemibold]; self.widget.textColor=UIColor.whiteColor; self.widget.backgroundColor=[UIColor colorWithWhite:1 alpha:0.15]; self.widget.layer.cornerRadius=18; self.widget.clipsToBounds=YES; [self.wallpaper addSubview:self.widget];
+    self.date=[[FABLEDraggablePreviewItem alloc] initWithFrame:CGRectMake(24,24,w-84,22)]; NSDateFormatter *dateFormatter=[NSDateFormatter new]; dateFormatter.dateFormat=@"EEEE, MMMM d"; self.date.text=[dateFormatter stringFromDate:NSDate.date]; self.date.textAlignment=NSTextAlignmentCenter; self.date.font=[UIFont systemFontOfSize:12 weight:UIFontWeightMedium]; self.date.textColor=UIColor.whiteColor; [self.wallpaper addSubview:self.date];
+    self.clock=[[FABLEDraggablePreviewItem alloc] initWithFrame:CGRectMake(12,54,w-60,105)]; NSDateFormatter *timeFormatter=[NSDateFormatter new]; timeFormatter.dateFormat=@"h:mm"; self.clock.text=[timeFormatter stringFromDate:NSDate.date]; self.clock.textAlignment=NSTextAlignmentCenter; self.clock.font=[UIFont systemFontOfSize:76 weight:UIFontWeightLight]; self.clock.textColor=UIColor.whiteColor; [self.wallpaper addSubview:self.clock];
+    self.widget=[[FABLEDraggablePreviewItem alloc] initWithFrame:CGRectMake(24,154,w-84,34)]; self.widget.text=@"＋  Weather     Calendar     Battery"; self.widget.textAlignment=NSTextAlignmentCenter; self.widget.font=[UIFont systemFontOfSize:10 weight:UIFontWeightSemibold]; self.widget.textColor=UIColor.whiteColor; self.widget.backgroundColor=[UIColor colorWithWhite:1 alpha:0.15]; self.widget.layer.cornerRadius=14; self.widget.clipsToBounds=YES; [self.wallpaper addSubview:self.widget];
+    self.notificationStack=[[FABLEGlassSurface alloc] initWithFrame:CGRectMake(18,196,w-72,78)]; self.notificationStack.cornerRadius=17; self.notificationStack.tintColor=[UIColor colorWithWhite:1 alpha:0.18]; self.notificationStack.highlightOpacity=0.12; [self.notificationStack applyMaterial]; [self.wallpaper addSubview:self.notificationStack];
+    NSArray *noticeTitles=@[@"Messages",@"Calendar",@"FABLE Preview"];
+    NSArray *noticeBodies=@[@"A new message notification",@"Your next event is coming up",@"Liquid Glass notification stack"];
+    for (NSInteger i=0;i<3;i++) { UIView *row=[[UIView alloc] initWithFrame:CGRectMake(8,i*25+2,self.notificationStack.bounds.size.width-16,23)]; UILabel *app=[[UILabel alloc] initWithFrame:CGRectMake(4,1,90,11)]; app.text=noticeTitles[i]; app.font=[UIFont systemFontOfSize:8 weight:UIFontWeightBold]; app.textColor=UIColor.labelColor; [row addSubview:app]; UILabel *body=[[UILabel alloc] initWithFrame:CGRectMake(4,11,row.bounds.size.width-8,11)]; body.text=noticeBodies[i]; body.font=[UIFont systemFontOfSize:8]; body.textColor=UIColor.secondaryLabelColor; [row addSubview:body]; [self.notificationStack addSubview:row]; }
     CGFloat y=354;
     UILabel *hint=[[UILabel alloc] initWithFrame:CGRectMake(18,y,w-36,18)]; hint.text=@"Drag the clock, date and widget preview to reposition."; hint.font=[UIFont systemFontOfSize:10]; hint.textColor=UIColor.secondaryLabelColor; [self.card addSubview:hint]; y+=26;
     self.sizeSlider=[self slider:@"Clock size" min:48 max:92 val:76 y:y width:w]; y+=40;
@@ -58,11 +63,24 @@
     self.heightSlider=[self slider:@"Clock height" min:0.65 max:1.35 val:1 y:y width:w]; y+=46;
     self.hueSlider=[self slider:@"Clock colour" min:0 max:1 val:0.58 y:y width:w]; y+=46;
     self.style=[[UISegmentedControl alloc] initWithItems:@[@"Classic",@"Glass",@"Bold"]]; self.style.frame=CGRectMake(18,y,w-36,30); [self.card addSubview:self.style]; [self.style addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged]; y+=42;
+    [self loadSavedValues];
     UIButton *save=[UIButton buttonWithType:UIButtonTypeSystem]; save.frame=CGRectMake(18,h-48,w-36,36); save.backgroundColor=[UIColor colorWithRed:0.12 green:0.48 blue:0.98 alpha:1]; save.layer.cornerRadius=14; [save setTitle:@"Save layout" forState:UIControlStateNormal]; [save setTitleColor:UIColor.whiteColor forState:UIControlStateNormal]; [save addTarget:self action:@selector(save) forControlEvents:UIControlEventTouchUpInside]; [self.card addSubview:save];
 }
 - (UISlider *)slider:(NSString *)name min:(float)min max:(float)max val:(float)val y:(CGFloat)y width:(CGFloat)w {
     UILabel *l=[[UILabel alloc] initWithFrame:CGRectMake(18,y,w-36,15)]; l.text=name; l.font=[UIFont systemFontOfSize:11 weight:UIFontWeightMedium]; l.textColor=UIColor.labelColor; [self.card addSubview:l];
     UISlider *s=[[UISlider alloc] initWithFrame:CGRectMake(14,y+14,w-28,25)]; s.minimumValue=min;s.maximumValue=max;s.value=val;[s addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged];[self.card addSubview:s]; return s;
+}
+- (void)loadSavedValues {
+    NSUserDefaults *d=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    if ([d objectForKey:@"LockClockSize"]) self.sizeSlider.value=[d floatForKey:@"LockClockSize"];
+    if ([d objectForKey:@"LockClockWidth"]) self.widthSlider.value=[d floatForKey:@"LockClockWidth"];
+    if ([d objectForKey:@"LockClockHeight"]) self.heightSlider.value=[d floatForKey:@"LockClockHeight"];
+    if ([d objectForKey:@"LockClockHue"]) self.hueSlider.value=[d floatForKey:@"LockClockHue"];
+    if ([d objectForKey:@"LockClockStyle"]) self.style.selectedSegmentIndex=[d integerForKey:@"LockClockStyle"];
+    NSArray *keys=@[@"LockDateFrame",@"LockClockFrame",@"LockWidgetFrame"];
+    NSArray *items=@[self.date,self.clock,self.widget];
+    for (NSInteger i=0;i<keys.count;i++) { NSString *value=[d stringForKey:keys[i]]; if (value.length) items[i].frame=CGRectFromString(value); }
+    [self updatePreview];
 }
 - (void)updatePreview {
     self.clock.font=[UIFont systemFontOfSize:self.sizeSlider.value weight:self.style.selectedSegmentIndex==2?UIFontWeightSemibold:UIFontWeightLight];
@@ -72,7 +90,7 @@
 }
 - (void)save {
     NSUserDefaults *d=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
-    [d setFloat:self.sizeSlider.value forKey:@"LockClockSize"];[d setFloat:self.widthSlider.value forKey:@"LockClockWidth"];[d setFloat:self.heightSlider.value forKey:@"LockClockHeight"];[d setFloat:self.hueSlider.value forKey:@"LockClockHue"];[d setInteger:self.style.selectedSegmentIndex forKey:@"LockClockStyle"];[d synchronize];[self close];
+    [d setFloat:self.sizeSlider.value forKey:@"LockClockSize"];[d setFloat:self.widthSlider.value forKey:@"LockClockWidth"];[d setFloat:self.heightSlider.value forKey:@"LockClockHeight"];[d setFloat:self.hueSlider.value forKey:@"LockClockHue"];[d setInteger:self.style.selectedSegmentIndex forKey:@"LockClockStyle"];[d setObject:NSStringFromCGRect(self.date.frame) forKey:@"LockDateFrame"];[d setObject:NSStringFromCGRect(self.clock.frame) forKey:@"LockClockFrame"];[d setObject:NSStringFromCGRect(self.widget.frame) forKey:@"LockWidgetFrame"];[d synchronize];[self close];
 }
 - (void)presentFromWindow:(UIWindow *)window { self.host=window; self.view.frame=window.bounds;[window addSubview:self.view];self.view.alpha=0;[UIView animateWithDuration:0.3 animations:^{self.view.alpha=1;}]; }
 - (void)close {[UIView animateWithDuration:0.2 animations:^{self.view.alpha=0;} completion:^(BOOL f){[self.view removeFromSuperview];}];}
