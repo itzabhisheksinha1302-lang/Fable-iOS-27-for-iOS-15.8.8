@@ -51,7 +51,8 @@
     return controller;
 }
 - (void)installIfNeeded {
-    if (self.window || ![FABLEPreferences shared].enabled || ![FABLEPreferences shared].islandEnabled) return;
+    if (![FABLEPreferences shared].enabled || ![FABLEPreferences shared].islandEnabled) { self.window.hidden = YES; return; }
+    if (self.window) { self.window.hidden = NO; return; }
     UIWindowScene *scene = nil;
     for (UIScene *candidate in UIApplication.sharedApplication.connectedScenes) {
         if ([candidate isKindOfClass:UIWindowScene.class]) { scene = (UIWindowScene *)candidate; break; }
@@ -96,6 +97,10 @@
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(mediaPlaybackDidChange:) name:MPMusicPlayerControllerNowPlayingItemDidChangeNotification object:player];
     [player beginGeneratingPlaybackNotifications];
     self.window.hidden = NO;
+}
+- (void)refresh {
+    [[FABLEPreferences shared] reload];
+    [self installIfNeeded];
 }
 - (void)layoutExpandedContent {
     self.titleLabel.frame = CGRectMake(48, 9, self.pill.bounds.size.width-60, 17);
