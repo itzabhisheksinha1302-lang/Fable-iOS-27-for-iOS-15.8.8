@@ -49,7 +49,7 @@
 - (void)loadSaved {NSUserDefaults *d=[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"];self.icons.selectedSegmentIndex=[d objectForKey:@"HomeIconStyle"]?[d integerForKey:@"HomeIconStyle"]:2;self.largeIcons.on=[d boolForKey:@"HomeLargeIcons"];self.labels.on=[d boolForKey:@"HomeHideLabels"];self.dimWallpaper.on=[d boolForKey:@"HomeDimWallpaper"];self.glassWidgets.on=[d boolForKey:@"HomeGlassWidgets"];self.glassLibrary.on=[d boolForKey:@"HomeGlassLibrary"];self.glassDock.on=[d objectForKey:@"HomeGlassDock"]?[d boolForKey:@"HomeGlassDock"]:YES;self.dimAmount.value=[d objectForKey:@"HomeDimAmount"]?[d floatForKey:@"HomeDimAmount"]:0.18;}
 - (void)updatePreview {
  CGFloat dim=self.dimWallpaper.on?self.dimAmount.value:0;self.preview.alpha=1.0;self.wallpaperDimOverlay.alpha=dim;
- CGFloat scale=self.largeIcons.on?1.12:1.0;
+ CGFloat scale=self.largeIcons.on?1.04:1.0;
  for(UIView *v in self.preview.subviews){
   if(v.tag==910)v.hidden=self.labels.on;
   if(v.tag>=800 && v.tag<808){
