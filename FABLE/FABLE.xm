@@ -78,6 +78,35 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
 }
 %end
 
+%hook SBWallpaperEffectView
+- (void)layoutSubviews {
+    %orig;
+    UIView *wallpaperView = (UIView *)self;
+    NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
+    CGFloat dim = 0.0;
+    if (enabled) {
+        if ([prefs boolForKey:@"HomeDimWallpaper"]) dim = [prefs floatForKey:@"HomeDimAmount"];
+        else dim = [prefs floatForKey:@"WallpaperDim"];
+    }
+    dim = MIN(0.70, MAX(0.0, dim));
+    UIView *overlay = [wallpaperView viewWithTag:0xFAB129];
+    if (dim > 0.01) {
+        if (!overlay) {
+            overlay = [[UIView alloc] initWithFrame:wallpaperView.bounds];
+            overlay.tag = 0xFAB129;
+            overlay.backgroundColor = UIColor.blackColor;
+            overlay.userInteractionEnabled = NO;
+            overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+            [wallpaperView addSubview:overlay];
+        }
+        overlay.alpha = dim;
+    } else if (overlay) {
+        [overlay removeFromSuperview];
+    }
+}
+%end
+
 %hook SBDockView
 - (void)layoutSubviews {
     %orig;
