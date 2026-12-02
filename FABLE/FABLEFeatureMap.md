@@ -18,7 +18,7 @@ This map distinguishes reusable UI modules from verified system integrations. A 
 | Wallpaper dimming | Enable switch and dim level | SBWallpaperEffectView overlay; experimental |
 | Home Screen widgets and App Library | Studio preview controls | Native integration pending |
 | Lock Screen notifications, widgets and depth effect | Preview concepts only | Native integration pending |
-| Custom Control Centre controls | User-addable Torch, Timer, Brightness and Volume tiles on persistent extra pages; Torch/Timer can use large rectangle, small circle or small square layouts; slider controls use wide tiles | Implemented in FABLE's custom panel; arbitrary resizing and native Control Centre integration pending |
+| Custom Control Centre controls | User-addable Torch, Timer, Brightness and Volume tiles on persistent extra pages; Torch/Timer can use large rectangle, small circle or small square layouts; slider controls use wide tiles; page capacity is checked before saving so controls cannot silently overflow the grid | Implemented in FABLE's custom panel; arbitrary resizing and native Control Centre integration pending |
 | iPhone X gesture navigation and keyboard replacement | Not implemented | Pending |
 | Full Settings preference pane | Not implemented | Pending |
 

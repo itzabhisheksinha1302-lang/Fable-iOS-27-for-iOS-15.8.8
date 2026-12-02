@@ -108,6 +108,19 @@
             [shapeNames enumerateObjectsUsingBlock:^(NSString *shapeName, NSUInteger shapeIndex, BOOL *stop){
                 [shapePicker addAction:[UIAlertAction actionWithTitle:shapeName style:UIAlertActionStyleDefault handler:^(UIAlertAction *shapeAction){
                     NSInteger shape=type>=2?0:(NSInteger)shapeIndex;
+                    NSInteger occupiedSlots=0;
+                    for(id savedItem in saved){
+                        NSInteger savedType=[savedItem isKindOfClass:NSDictionary.class]?[savedItem[@"type"] integerValue]:[savedItem integerValue];
+                        NSInteger savedShape=[savedItem isKindOfClass:NSDictionary.class]?[savedItem[@"shape"] integerValue]:0;
+                        occupiedSlots += (savedShape==0 || savedType>=2)?2:1;
+                    }
+                    NSInteger requiredSlots=(shape==0 || type>=2)?2:1;
+                    if(occupiedSlots+requiredSlots>6){
+                        UIAlertController *full=[UIAlertController alertControllerWithTitle:@"Page is full" message:@"Remove a control or choose a smaller shape to make room." preferredStyle:UIAlertControllerStyleAlert];
+                        [full addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+                        [self.host.rootViewController presentViewController:full animated:YES completion:nil];
+                        return;
+                    }
                     [saved addObject:@{@"type":@(type),@"shape":@(shape)}];[prefs setObject:saved forKey:key];
                     UIView *page=[self.pages viewWithTag:2000+pageIndex];
                     [page.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];

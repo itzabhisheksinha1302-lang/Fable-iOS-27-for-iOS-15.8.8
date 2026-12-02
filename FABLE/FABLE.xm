@@ -41,7 +41,7 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
     NSInteger style = [prefs objectForKey:@"HomeIconStyle"] ? [prefs integerForKey:@"HomeIconStyle"] : 2;
     BOOL glassEnabled = ![prefs objectForKey:@"LiquidGlassEnabled"] || [prefs boolForKey:@"LiquidGlassEnabled"];
     BOOL large = [prefs boolForKey:@"HomeLargeIcons"];
-    if (!enabled) { UIView *oldImage = FABLEFindIconImageView(iconView); [[oldImage viewWithTag:0xFAB127] removeFromSuperview]; oldImage.transform = CGAffineTransformIdentity; oldImage.layer.cornerRadius = 0; oldImage.clipsToBounds = NO; return; }
+    if (!enabled) { UIView *oldImage = FABLEFindIconImageView(iconView); [[oldImage viewWithTag:0xFAB127] removeFromSuperview]; oldImage.transform = CGAffineTransformIdentity; oldImage.layer.cornerRadius = 0; oldImage.clipsToBounds = NO; oldImage.tintColor = nil; return; }
     if (!glassEnabled && style == 2) style = 0;
     UIView *imageView = nil;
     SEL imageSelector = NSSelectorFromString(@"iconImageView");
@@ -73,7 +73,7 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
         imageView.layer.borderWidth = 0;
         imageView.clipsToBounds = NO;
     }
-    imageView.tintColor = UIColor.whiteColor;
+    imageView.tintColor = nil;
 }
 
 
