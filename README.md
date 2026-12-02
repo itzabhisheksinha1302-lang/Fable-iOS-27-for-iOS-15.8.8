@@ -4,7 +4,7 @@ A rootless jailbreak tweak project aiming to recreate selected iOS 27-style syst
 
 ## Current status
 
-This is an initial source scaffold, not a finished tweak or a tested Debian package. It establishes the Theos rootless build structure, preference loading, a reusable UIKit material surface, and an early Dynamic Island simulation shell. Device-specific integration and testing are still required.
+The project now includes a first interactive customisation panel, a reusable UIKit blur-material surface, persistent customisation preferences, and an early Dynamic Island simulation shell. It is still an early development build: it has not been compiled or tested on an iPhone 6s, and it is not a finished or released Debian package.
 
 ## Build environment
 
@@ -23,7 +23,7 @@ The package should be generated under .theos/packages/.
 
 ## Planned modules
 
-- LockStudio: live Lock Screen editor, adjustable clock, custom widgets
+- LockStudio: native-style Lock Screen entry point, live editor, adjustable clock, custom widgets
 - DepthEngine: wallpaper segmentation/layers and spatial effects
 - HomeStudio: icon appearance, labels, dock, widgets and App Library styling
 - ControlCentre: pages, control sizes/shapes and custom controls
@@ -36,6 +36,7 @@ The package should be generated under .theos/packages/.
 
 - iPhone 6s is a notchless 4.7-inch device. The Island must respect the existing status-bar layout and must not assume Dynamic Island hardware.
 - iOS 15 does not provide newer Lock Screen widget/editor or Live Activities APIs. FABLE needs custom compatible UI and carefully scoped SpringBoard integration.
+- Long-press the simulated Island to open the current FABLE customiser. It includes preview controls for clock width, height and colour, clock layout, icon appearance, wallpaper dimming and glass intensity. These values are currently saved as preferences; most are not yet connected to system-wide SpringBoard rendering.
 - The current Island controller is a visual starting point. It does not yet read Now Playing metadata, timer state, torch state, charging state or notification events.
 - A convincing glass surface requires real backdrop blur, translucency, edge highlights and material response. Blur must be used selectively because the iPhone 6s has limited memory and GPU resources.
 - Private SpringBoard APIs are version-sensitive. Every hook must be validated on the target iOS build before release.
