@@ -1,6 +1,7 @@
 #import "FABLEControlCentreController.h"
 #import "FABLEGlassSurface.h"
 #import <AVFoundation/AVFoundation.h>
+#import <MediaPlayer/MediaPlayer.h>
 @interface FABLEControlCentreController ()
 @property(nonatomic,strong)FABLEGlassSurface *panel;
 @property(nonatomic,strong)UIScrollView *pages;
@@ -23,8 +24,14 @@
   for(int j=0;j<6;j++){int idx=page*6+j;CGFloat bw=(w-48)/2.0,bh=76,x=8+(j%2)*(bw+8),y=8+(j/2)*84;
    FABLEGlassSurface *tile=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake(x,y,bw,bh)];tile.cornerRadius=20;tile.tintColor=[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];[p addSubview:tile]; tile.tag=1200+idx;
    UIImageView *iv=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[idx]]];iv.frame=CGRectMake(14,12,22,22);iv.tintColor=[UIColor systemBlueColor];iv.tag=1300+idx;[tile addSubview:iv];
-   UILabel *l=[[UILabel alloc]initWithFrame:CGRectMake(14,43,bw-22,18)];l.text=names[idx];l.font=[UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];l.textColor=UIColor.labelColor;[tile addSubview:l];
-   UIButton *tap=[UIButton buttonWithType:UIButtonTypeCustom]; tap.frame=tile.bounds; tap.tag=idx; tap.backgroundColor=UIColor.clearColor; [tap addTarget:self action:@selector(togglePreviewTile:) forControlEvents:UIControlEventTouchUpInside]; [tile addSubview:tap];
+   UILabel *l=[[UILabel alloc]initWithFrame:CGRectMake(14,40,bw-22,18)];l.text=names[idx];l.font=[UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];l.textColor=UIColor.labelColor;[tile addSubview:l];
+   if (idx == 10) {
+    UISlider *slider=[[UISlider alloc]initWithFrame:CGRectMake(12,59,bw-24,14)];slider.minimumValue=0;slider.maximumValue=1;slider.value=UIScreen.mainScreen.brightness;slider.tag=idx;[slider addTarget:self action:@selector(changeBrightness:) forControlEvents:UIControlEventValueChanged];[tile addSubview:slider];
+   } else if (idx == 11) {
+    MPVolumeView *volume=[[MPVolumeView alloc]initWithFrame:CGRectMake(8,57,bw-16,20)];volume.showsRouteButton=NO;[tile addSubview:volume];
+   } else {
+    UIButton *tap=[UIButton buttonWithType:UIButtonTypeCustom]; tap.frame=tile.bounds; tap.tag=idx; tap.backgroundColor=UIColor.clearColor; [tap addTarget:self action:@selector(togglePreviewTile:) forControlEvents:UIControlEventTouchUpInside]; [tile addSubview:tap];
+   }
    NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"]; BOOL active=[prefs boolForKey:[NSString stringWithFormat:@"ControlTile_%d",idx]]; if(active){tile.tintColor=[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28];[tile applyMaterial];iv.tintColor=UIColor.systemBlueColor;}
   }
  }
@@ -33,6 +40,7 @@
  UIButton *add=[UIButton buttonWithType:UIButtonTypeSystem];add.frame=CGRectMake(16,h-44,w/2-22,32);[add setTitle:@"＋ Add page" forState:UIControlStateNormal];[add addTarget:self action:@selector(addPage) forControlEvents:UIControlEventTouchUpInside];[self.panel addSubview:add];
  UIButton *close=[UIButton buttonWithType:UIButtonTypeSystem];close.frame=CGRectMake(w/2,h-44,w/2-18,32);[close setTitle:@"Done" forState:UIControlStateNormal];[close addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];[self.panel addSubview:close];
 }
+- (void)changeBrightness:(UISlider *)sender { UIScreen.mainScreen.brightness = sender.value; }
 - (void)togglePreviewTile:(UIButton *)sender {
     NSInteger index=sender.tag;
     NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];

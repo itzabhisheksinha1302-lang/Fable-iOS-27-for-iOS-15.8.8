@@ -23,6 +23,7 @@
 @property (nonatomic, strong) UILabel *titleLabel;
 @property (nonatomic, strong) UILabel *subtitleLabel;
 @property (nonatomic, strong) UIImageView *symbolView;
+@property (nonatomic, strong) UIButton *playPauseButton;
 @property (nonatomic, copy) dispatch_block_t dismissBlock;
 @end
 
@@ -41,6 +42,17 @@
 - (void)mediaPlaybackDidChange:(NSNotification *)notification {
     MPMusicPlayerController *player = (MPMusicPlayerController *)notification.object;
     if (player.playbackState == MPMusicPlaybackStatePlaying) [self showCurrentMedia]; else [self dismiss];
+}
+- (void)togglePlayback {
+    MPMusicPlayerController *player = [MPMusicPlayerController systemMusicPlayer];
+    if (player.playbackState == MPMusicPlaybackStatePlaying) [player pause];
+    else [player play];
+    [self updatePlaybackButton];
+}
+- (void)updatePlaybackButton {
+    MPMusicPlayerController *player = [MPMusicPlayerController systemMusicPlayer];
+    NSString *symbol = player.playbackState == MPMusicPlaybackStatePlaying ? @"pause.fill" : @"play.fill";
+    [self.playPauseButton setImage:[UIImage systemImageNamed:symbol] forState:UIControlStateNormal];
 }
 - (void)openCustomizer:(UILongPressGestureRecognizer *)gesture {
     if (gesture.state == UIGestureRecognizerStateBegan) [[FABLECustomizerController shared] presentFromWindow:self.window];
@@ -73,6 +85,7 @@
     [self.pill applyMaterial];
     [self.window.rootViewController.view addSubview:self.pill];
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(showCurrentMedia)];
+    tap.cancelsTouchesInView = NO;
     [self.pill addGestureRecognizer:tap];
     UILongPressGestureRecognizer *customizePress = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(openCustomizer:)];
     customizePress.minimumPressDuration = 0.55;
@@ -92,6 +105,13 @@
     self.symbolView.contentMode = UIViewContentModeScaleAspectFit;
     self.symbolView.alpha = 0;
     [self.pill addSubview:self.symbolView];
+    self.playPauseButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    self.playPauseButton.tintColor = UIColor.whiteColor;
+    self.playPauseButton.backgroundColor = [UIColor colorWithWhite:1 alpha:0.12];
+    self.playPauseButton.layer.cornerRadius = 15;
+    self.playPauseButton.alpha = 0;
+    [self.playPauseButton addTarget:self action:@selector(togglePlayback) forControlEvents:UIControlEventTouchUpInside];
+    [self.pill addSubview:self.playPauseButton];
     ((FABLEPassthroughWindow *)self.window).interactiveView = self.pill;
     MPMusicPlayerController *player = [MPMusicPlayerController systemMusicPlayer];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(mediaPlaybackDidChange:) name:MPMusicPlayerControllerPlaybackStateDidChangeNotification object:player];
@@ -107,6 +127,7 @@
     self.titleLabel.frame = CGRectMake(48, 9, self.pill.bounds.size.width-60, 17);
     self.subtitleLabel.frame = CGRectMake(48, 28, self.pill.bounds.size.width-60, 14);
     self.symbolView.frame = CGRectMake(14, 16, 25, 25);
+    self.playPauseButton.frame = CGRectMake(self.pill.bounds.size.width-42, 14, 30, 30);
 }
 - (void)showMusicTitle:(NSString *)title subtitle:(NSString *)subtitle {
     if (self.dismissBlock) { dispatch_block_cancel(self.dismissBlock); self.dismissBlock = nil; }
@@ -116,6 +137,9 @@
     self.titleLabel.text = title;
     self.subtitleLabel.text = subtitle;
     self.symbolView.image = [UIImage systemImageNamed:@"music.note"];
+    BOOL showPlayback = subtitle.length > 0;
+    self.playPauseButton.hidden = !showPlayback;
+    [self updatePlaybackButton];
     [UIView animateWithDuration:0.38 delay:0 usingSpringWithDamping:0.78 initialSpringVelocity:0.4 options:UIViewAnimationOptionCurveEaseOut animations:^{
         self.pill.frame = CGRectMake((self.window.bounds.size.width-width)/2.0, 5.0, width, 58.0);
         self.pill.cornerRadius = 25.0;
@@ -124,6 +148,7 @@
         self.titleLabel.alpha = 1;
         self.subtitleLabel.alpha = 1;
         self.symbolView.alpha = 1;
+        self.playPauseButton.alpha = showPlayback ? 1 : 0;
     } completion:nil];
 }
 - (void)showStatus:(NSString *)status symbol:(NSString *)symbol duration:(NSTimeInterval)duration {
@@ -150,6 +175,7 @@
         self.titleLabel.alpha = 0;
         self.subtitleLabel.alpha = 0;
         self.symbolView.alpha = 0;
+        self.playPauseButton.alpha = 0;
     } completion:nil];
 }
 @end

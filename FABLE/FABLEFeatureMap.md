@@ -7,10 +7,10 @@ This map distinguishes reusable UI modules from verified system integrations. A 
 | Glass material helper | UIKit blur, tint and highlight surface | Used by FABLE panels |
 | Main customiser | Preferences and editing controls | Opens from the software island |
 | Lock Screen Studio | Draggable clock/date/widget preview, draggable notification stack, adjustable clock size/width/height/colour, Classic/Glass/Bold native clock styling and saved layout | Long-press on native Lock Screen date/clock view opens the editor; native notification/widget replacement and wallpaper depth segmentation remain pending; hook needs device testing |
-| Control Centre Studio | Paged preview, add-page UI and saved tile states | Native Control Centre integration pending; Torch tile can toggle LED; other tiles are previews |
+| Control Centre Studio | Paged preview, add-page UI, saved tile states, live screen-brightness slider and system volume slider | Native Control Centre integration pending; Torch tile can toggle LED; brightness and volume controls use public UIKit/MediaPlayer APIs; remaining tiles are previews |
 | Gemini interface | Siri-style orb and online Gemini request | Requires user's own API key and internet |
 | Gemini key storage | iOS Keychain helper | Implemented |
-| Dynamic Island | Software capsule, Now Playing metadata, torch/charging status | SpringBoard overlay; playback controls, timers and Live Activities pending |
+| Dynamic Island | Software capsule, Now Playing metadata, torch/charging status, expandable music panel with play/pause control | SpringBoard overlay; playback control uses system music player; timers and Live Activities pending |
 | Native app tab bars | UITabBar appearance hook | Experimental for selected Apple apps |
 | App alert appearance | UIAlertController corner and border styling | Does not restyle every protected permission prompt |
 | Home Screen icons | Glass overlay, tint modes, large scaling, hide labels | SpringBoard hooks; experimental, device testing pending |
