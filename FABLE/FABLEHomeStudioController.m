@@ -9,7 +9,8 @@
 @property(nonatomic,strong)UISwitch *largeIcons;
 @property(nonatomic,strong)UISwitch *dimWallpaper;
 @property(nonatomic,strong)UISwitch *glassWidgets;
-@property(nonatomic,strong)UISwitch *glassLibrary;\n@property(nonatomic,strong)UISwitch *glassDock;
+@property(nonatomic,strong)UISwitch *glassLibrary;
+@property(nonatomic,strong)UISwitch *glassDock;
 @property(nonatomic,strong)UISlider *dimAmount;
 @property(nonatomic,weak)UIWindow *host;
 @end
@@ -32,7 +33,8 @@
  self.labels=[self addSwitch:@"Hide icon labels" y:&y width:w];
  self.dimWallpaper=[self addSwitch:@"Dim wallpaper" y:&y width:w];
  self.glassWidgets=[self addSwitch:@"Liquid Glass widgets" y:&y width:w];
- self.glassLibrary=[self addSwitch:@"Liquid Glass App Library" y:&y width:w];\n self.glassDock=[self addSwitch:@"Liquid Glass dock" y:&y width:w];
+ self.glassLibrary=[self addSwitch:@"Liquid Glass App Library" y:&y width:w];
+ self.glassDock=[self addSwitch:@"Liquid Glass dock" y:&y width:w];
  UILabel *dim=[[UILabel alloc]initWithFrame:CGRectMake(18,y,w-36,16)];dim.text=@"Wallpaper dim level";dim.font=[UIFont systemFontOfSize:11];dim.textColor=UIColor.labelColor;[self.panel addSubview:dim];y+=18;
  self.dimAmount=[[UISlider alloc]initWithFrame:CGRectMake(14,y,w-28,26)];self.dimAmount.minimumValue=0;self.dimAmount.maximumValue=0.7;self.dimAmount.value=0.18;[self.dimAmount addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged];[self.panel addSubview:self.dimAmount];y+=38;
  UIButton *save=[UIButton buttonWithType:UIButtonTypeSystem];save.frame=CGRectMake(18,h-48,w-36,36);save.backgroundColor=[UIColor colorWithRed:0.12 green:0.48 blue:0.98 alpha:1];save.layer.cornerRadius=14;[save setTitle:@"Save Home Screen settings" forState:UIControlStateNormal];[save setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];[save addTarget:self action:@selector(save) forControlEvents:UIControlEventTouchUpInside];[self.panel addSubview:save];
