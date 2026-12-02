@@ -11,7 +11,8 @@ static NSString * const kFABLEDomain = @"com.fable.ios27";
     return instance;
 }
 - (void)reload {
-    _values = [[NSUserDefaults standardUserDefaults] persistentDomainForName:kFABLEDomain] ?: @{};
+    NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:kFABLEDomain];
+    _values = [defaults dictionaryRepresentation] ?: @{};
 }
 - (BOOL)enabled { return _values[@"Enabled"] ? [_values[@"Enabled"] boolValue] : YES; }
 - (BOOL)islandEnabled { return _values[@"DynamicIslandEnabled"] ? [_values[@"DynamicIslandEnabled"] boolValue] : YES; }
