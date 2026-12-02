@@ -50,7 +50,7 @@
     [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:[UIAlertAction actionWithTitle:@"Cancel Active Timer" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action){[[FABLEDIslandController shared] cancelCountdown];}]];
     [alert addAction:[UIAlertAction actionWithTitle:@"Start" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action){NSInteger seconds=[alert.textFields.firstObject.text integerValue];if(seconds>0)[[FABLEDIslandController shared] startCountdownForSeconds:MIN(seconds,86400)];}]];
-    [self presentViewController:alert animated:YES completion:nil];
+    [self.host.rootViewController presentViewController:alert animated:YES completion:nil];
 }
 - (void)togglePreviewTile:(UIButton *)sender {
     NSInteger index=sender.tag;

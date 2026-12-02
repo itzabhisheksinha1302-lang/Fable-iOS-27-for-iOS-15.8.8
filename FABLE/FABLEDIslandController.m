@@ -55,19 +55,24 @@
     [self updatePlaybackButton];
 }
 - (void)startCountdownForSeconds:(NSTimeInterval)seconds {
+    [self installIfNeeded];
     [self.countdownTimer invalidate];
     self.countdownEndDate = [NSDate dateWithTimeIntervalSinceNow:MAX(1, MIN(seconds, 86400))];
+    [[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"] setObject:self.countdownEndDate forKey:@"FABLECountdownEndDate"];
     [self updateCountdownDisplay];
     self.countdownTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 target:self selector:@selector(updateCountdownDisplay) userInfo:nil repeats:YES];
 }
 - (void)cancelCountdown {
-    [self.countdownTimer invalidate]; self.countdownTimer = nil; self.countdownEndDate = nil; [self dismiss];
+    [self.countdownTimer invalidate]; self.countdownTimer = nil; self.countdownEndDate = nil;
+    [[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"] removeObjectForKey:@"FABLECountdownEndDate"];
+    [self dismiss];
 }
 - (void)updateCountdownDisplay {
     if (!self.countdownEndDate) return;
     NSInteger remaining = MAX(0, (NSInteger)ceil([self.countdownEndDate timeIntervalSinceNow]));
     if (remaining <= 0) {
         [self.countdownTimer invalidate]; self.countdownTimer = nil; self.countdownEndDate = nil;
+        [[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"] removeObjectForKey:@"FABLECountdownEndDate"];
         [self showStatus:@"Timer finished" symbol:@"timer" duration:5.0];
         return;
     }
@@ -158,6 +163,18 @@
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(mediaPlaybackDidChange:) name:MPMusicPlayerControllerNowPlayingItemDidChangeNotification object:player];
     [player beginGeneratingPlaybackNotifications];
     self.window.hidden = NO;
+    NSDate *savedEnd = [[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"] objectForKey:@"FABLECountdownEndDate"];
+    if ([savedEnd isKindOfClass:NSDate.class] && !self.countdownTimer) {
+        self.countdownEndDate = savedEnd;
+        if (savedEnd.timeIntervalSinceNow > 0) {
+            [self updateCountdownDisplay];
+            self.countdownTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 target:self selector:@selector(updateCountdownDisplay) userInfo:nil repeats:YES];
+        } else {
+            [[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"] removeObjectForKey:@"FABLECountdownEndDate"];
+            self.countdownEndDate = nil;
+            [self showStatus:@"Timer finished" symbol:@"timer" duration:5.0];
+        }
+    }
 }
 - (void)refresh {
     [[FABLEPreferences shared] reload];
