@@ -1,26 +1,32 @@
 # FABLE feature implementation map
 
-This file distinguishes reusable UI modules from system integrations. A module existing in source does not mean the matching iOS feature is already hooked into SpringBoard. The icon, label, dock and wallpaper dim hooks are now connected to SpringBoard, but remain unverified on the target iPhone 6s.
+This map distinguishes reusable UI modules from verified system integrations. A source module is not proof that the matching native iOS feature is complete.
 
 | Feature | Source status | System integration status |
 |---|---|---|
-| Glass material helper | Implemented with UIKit blur and highlight layer | Used by FABLE panels |
-| Main customiser | Implemented; stores preference values | Opens from a long-press on the software island |
-| Lock Screen Studio | Preview editor with draggable clock/date/widget placeholders and sliders | Not yet hooked into the real Lock Screen |
-| Control Centre Studio | Paged glass control layout, add-page UI and saved tile states | Not yet hooked into native Control Centre; Torch tile can toggle the device LED; remaining tiles are visual previews |
-| Gemini interface | Siri-style orb, prompt and online Gemini request | Opens from customiser; requires user's own API key and internet |
+| Glass material helper | UIKit blur, tint and highlight surface | Used by FABLE panels |
+| Main customiser | Preferences and editing controls | Opens from the software island |
+| Lock Screen Studio | Draggable clock/date/widget preview and sliders | Native Lock Screen integration pending |
+| Control Centre Studio | Paged preview, add-page UI and saved tile states | Native Control Centre integration pending; Torch tile can toggle LED; other tiles are previews |
+| Gemini interface | Siri-style orb and online Gemini request | Requires user's own API key and internet |
 | Gemini key storage | iOS Keychain helper | Implemented |
-| Dynamic Island | Compact software capsule; listens for system music playback and Now Playing changes; tap displays media metadata, torch state or charging state | SpringBoard overlay with touch passthrough; no timer/notification Live Activities or playback transport controls |
-| Native app tab bars | UITabBar appearance hook for selected Apple apps | Experimental; must be tested per app |
-| App alert appearance | UIAlertController corner/border styling | Does not restyle every protected system permission prompt |
-| Home Screen icon styling | Glass icon overlay, tint mode, large-icon scaling and hide-label preference | SpringBoard hooks on SBIconView, SBIconLabelView; preference refresh notification; experimental and needs device testing |\n| Home Screen dock | UIKit glass material dock surface | SBDockView hook; experimental and needs device testing |\n| Wallpaper dimming | Saved dim level and enable/disable controls | SBWallpaperEffectView overlay; experimental and needs device testing |\n| Home Screen widgets and App Library | Preview toggles only | Not implemented |
-| Real Lock Screen notifications/widgets/depth | Not implemented | Not implemented |
-| Custom control actions and resizable Control Centre tiles | Not implemented | Not implemented |
-| iPhone X gesture navigation and keyboard replacement | Not implemented | Not implemented |
-| Full SpringBoard settings bundle | Not implemented | Not implemented |
+| Dynamic Island | Software capsule, Now Playing metadata, torch/charging status | SpringBoard overlay; playback controls, timers and Live Activities pending |
+| Native app tab bars | UITabBar appearance hook | Experimental for selected Apple apps |
+| App alert appearance | UIAlertController corner and border styling | Does not restyle every protected permission prompt |
+| Home Screen icons | Glass overlay, tint modes, large scaling, hide labels | SpringBoard hooks; experimental, device testing pending |
+| Home Screen dock | Glass surface and saved enable preference | SBDockView hook; experimental, device testing pending |
+| Wallpaper dimming | Enable switch and dim level | SBWallpaperEffectView overlay; experimental |
+| Home Screen widgets and App Library | Studio preview controls | Native integration pending |
+| Lock Screen notifications, widgets and depth effect | Preview concepts only | Native integration pending |
+| Resizable/custom Control Centre controls | Not implemented | Pending |
+| iPhone X gesture navigation and keyboard replacement | Not implemented | Pending |
+| Full Settings preference pane | Not implemented | Pending |
 
 ## Gemini
-FABLE sends the prompt to Google's Gemini generateContent endpoint. The user supplies their own API key, stored using iOS Keychain. The request requires network access. No offline model is bundled.
+FABLE sends prompts to Google's Gemini generateContent endpoint. The user supplies their own API key, stored using iOS Keychain. Requests require internet access; no offline model is bundled.
 
-## Safety and stability
-Private system classes and protected system interfaces require device-specific hooks. Do not treat the preview controllers as replacements for native SpringBoard interfaces. Test on a recoverable device state before enabling additional hooks.
+## Compatibility
+The target is an arm64 iPhone 6s running iOS 15.8.8. Newer iOS framework effects must be recreated with compatible UIKit techniques. The Dynamic Island is a software capsule, not a hardware feature on this device.
+
+## Testing
+Private SpringBoard classes and app-specific UI hooks are version-sensitive. All system hooks remain experimental until a successful package build and device testing. Keep a recoverable device state before testing.
