@@ -50,7 +50,12 @@
     AVCaptureDevice *camera = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
     if (camera.hasTorch && camera.torchActive) { [self showStatus:@"Torch is on" symbol:@"flashlight.on.fill" duration:4.0]; return; }
     UIDevice.currentDevice.batteryMonitoringEnabled = YES;
-    if (UIDevice.currentDevice.batteryState == UIDeviceBatteryStateCharging || UIDevice.currentDevice.batteryState == UIDeviceBatteryStateFull) { [self showStatus:@"Charging" symbol:@"battery.100percent.bolt" duration:3.0]; return; }
+    if (UIDevice.currentDevice.batteryState == UIDeviceBatteryStateCharging || UIDevice.currentDevice.batteryState == UIDeviceBatteryStateFull) {
+        float level = UIDevice.currentDevice.batteryLevel;
+        NSString *chargingText = level >= 0 ? [NSString stringWithFormat:@"Charging · %d%%", (int)roundf(level * 100)] : @"Charging";
+        [self showStatus:chargingText symbol:@"battery.100percent.bolt" duration:3.0];
+        return;
+    }
     [self showStatus:@"FABLE" symbol:@"sparkles" duration:2.5];
 }
 - (void)mediaPlaybackDidChange:(NSNotification *)notification {
