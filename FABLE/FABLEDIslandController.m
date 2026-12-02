@@ -2,6 +2,7 @@
 #import "FABLEGlassSurface.h"
 #import "FABLEPreferences.h"
 #import "FABLECustomizerController.h"
+#import <MediaPlayer/MediaPlayer.h>
 
 @interface FABLEDIslandController ()
 @property (nonatomic, strong) UIWindow *window;
@@ -12,6 +13,12 @@
 @end
 
 @implementation FABLEDIslandController
+- (void)showCurrentMedia {
+    NSDictionary *info = MPNowPlayingInfoCenter.defaultCenter.nowPlayingInfo;
+    NSString *title = info[MPMediaItemPropertyTitle] ?: @"Nothing Playing";
+    NSString *artist = info[MPMediaItemPropertyArtist] ?: @"Tap to view current media";
+    [self showMusicTitle:title subtitle:artist];
+}
 - (void)openCustomizer:(UILongPressGestureRecognizer *)gesture {
     if (gesture.state == UIGestureRecognizerStateBegan) [[FABLECustomizerController shared] presentFromWindow:self.window];
 }
@@ -41,6 +48,8 @@
     self.pill.highlightOpacity = 0.10;
     [self.pill applyMaterial];
     [self.window.rootViewController.view addSubview:self.pill];
+    UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(showCurrentMedia)];
+    [self.pill addGestureRecognizer:tap];
     UILongPressGestureRecognizer *customizePress = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(openCustomizer:)];
     customizePress.minimumPressDuration = 0.55;
     [self.pill addGestureRecognizer:customizePress];
