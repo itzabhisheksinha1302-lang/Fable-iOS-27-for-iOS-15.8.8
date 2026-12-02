@@ -18,6 +18,8 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
 @property (nonatomic, strong) UISlider *glassTint;
 @property (nonatomic, strong) UISegmentedControl *iconStyle;
 @property (nonatomic, strong) UISegmentedControl *layoutStyle;
+@property (nonatomic, strong) UISwitch *masterEnabled;
+@property (nonatomic, strong) UISwitch *glassEnabled;
 @property (nonatomic, weak) UIWindow *hostWindow;
 @end
 
@@ -63,6 +65,11 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     self.scroll.alwaysBounceVertical = YES;
     [self.panel addSubview:self.scroll];
     CGFloat y = 12;
+    y = [self addSection:@"SYSTEM" y:y];
+    self.masterEnabled = [self addSwitch:@"Enable FABLE system effects" y:y];
+    y += 38;
+    self.glassEnabled = [self addSwitch:@"Liquid Glass appearance" y:y];
+    y += 44;
     y = [self addSection:@"LOCK SCREEN" y:y];
     self.previewClock = [[UILabel alloc] initWithFrame:CGRectMake(20,y,width-40,76)];
     self.previewClock.text = @"9:41";
@@ -151,6 +158,12 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [self.scroll addSubview:label];
     return y+26;
 }
+- (UISwitch *)addSwitch:(NSString *)title y:(CGFloat)y {
+    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(20,y, self.panel.bounds.size.width-90,30)];
+    label.text = title; label.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium]; label.textColor = UIColor.labelColor; [self.scroll addSubview:label];
+    UISwitch *toggle = [[UISwitch alloc] initWithFrame:CGRectMake(self.panel.bounds.size.width-68,y,48,30)]; [self.scroll addSubview:toggle];
+    return toggle;
+}
 - (UISlider *)addSlider:(NSString *)title min:(float)min max:(float)max value:(float)value y:(CGFloat)y {
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(20,y, self.panel.bounds.size.width-40,18)];
     label.text = title;
@@ -171,6 +184,8 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     self.wallpaperDim.value = [d objectForKey:@"WallpaperDim"] ? [d floatForKey:@"WallpaperDim"] : 0.18;
     self.glassTint.value = [d objectForKey:@"GlassIntensity"] ? [d floatForKey:@"GlassIntensity"] : 0.18;
     self.iconStyle.selectedSegmentIndex = [d objectForKey:@"HomeIconStyle"] ? [d integerForKey:@"HomeIconStyle"] : ([d objectForKey:@"IconStyle"] ? [d integerForKey:@"IconStyle"] : 2);
+    self.masterEnabled.on = [d objectForKey:@"Enabled"] ? [d boolForKey:@"Enabled"] : YES;
+    self.glassEnabled.on = [d objectForKey:@"LiquidGlassEnabled"] ? [d boolForKey:@"LiquidGlassEnabled"] : YES;
     [self updatePreview];
 }
 - (void)updatePreview {
@@ -189,6 +204,8 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     NSUserDefaults *d = [[NSUserDefaults alloc] initWithSuiteName:kFABLEPrefs];
     [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"IconStyle"];
     [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"HomeIconStyle"];
+    [d setBool:self.masterEnabled.on forKey:@"Enabled"];
+    [d setBool:self.glassEnabled.on forKey:@"LiquidGlassEnabled"];
     [d synchronize];
 }
 - (void)saveAndClose {
@@ -200,6 +217,8 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [d setFloat:self.glassTint.value forKey:@"GlassIntensity"];
     [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"IconStyle"];
     [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"HomeIconStyle"];
+    [d setBool:self.masterEnabled.on forKey:@"Enabled"];
+    [d setBool:self.glassEnabled.on forKey:@"LiquidGlassEnabled"];
     [d setInteger:self.layoutStyle.selectedSegmentIndex forKey:@"ClockLayout"];
     [d synchronize];
     [self closePanel];
