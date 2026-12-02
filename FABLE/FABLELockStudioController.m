@@ -79,7 +79,7 @@
     if ([d objectForKey:@"LockClockStyle"]) self.style.selectedSegmentIndex=[d integerForKey:@"LockClockStyle"];
     NSArray *keys=@[@"LockDateFrame",@"LockClockFrame",@"LockWidgetFrame"];
     NSArray *items=@[self.date,self.clock,self.widget];
-    for (NSInteger i=0;i<keys.count;i++) { NSString *value=[d stringForKey:keys[i]]; if (value.length) items[i].frame=CGRectFromString(value); }
+    for (NSInteger i=0;i<keys.count;i++) { NSString *value=[d stringForKey:keys[i]]; FABLEDraggablePreviewItem *item=(FABLEDraggablePreviewItem *)items[i]; if (value.length) item.frame=CGRectFromString(value); }
     [self updatePreview];
 }
 - (void)updatePreview {
