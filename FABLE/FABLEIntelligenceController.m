@@ -35,15 +35,22 @@
  if(prompt.length==0)return;
  self.send.enabled=NO;self.response.text=@"Connecting to Gemini…";
  NSString *escaped=[key stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet];
- NSURL *url=[NSURL URLWithString:[NSString stringWithFormat:@"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=%@",escaped]];
+ NSURL *url=[NSURL URLWithString:@"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"];
  NSDictionary *body=@{@"contents":@[@{@"parts":@[@{@"text":prompt}]}]};
  NSMutableURLRequest *request=[NSMutableURLRequest requestWithURL:url];request.HTTPMethod=@"POST";request.timeoutInterval=35;request.HTTPBody=[NSJSONSerialization dataWithJSONObject:body options:0 error:nil];[request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+ [request setValue:key forHTTPHeaderField:@"x-goog-api-key"];
  [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data,NSURLResponse *response,NSError *error){
   dispatch_async(dispatch_get_main_queue(),^{self.send.enabled=YES;
    if(error){self.response.text=[NSString stringWithFormat:@"Network error: %@",error.localizedDescription];return;}
    NSDictionary *json=data?[NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:nil]:nil;
-   NSString *text=json[@"candidates"][0][@"content"][@"parts"][0][@"text"];
-   self.response.text=text?:json[@"error"][@"message"]?:@"Gemini returned an empty response.";
+   NSArray *candidates=[json[@"candidates"] isKindOfClass:NSArray.class]?json[@"candidates"]:nil;
+   NSDictionary *candidate=candidates.count && [candidates.firstObject isKindOfClass:NSDictionary.class]?candidates.firstObject:nil;
+   NSDictionary *content=[candidate[@"content"] isKindOfClass:NSDictionary.class]?candidate[@"content"]:nil;
+   NSArray *parts=[content[@"parts"] isKindOfClass:NSArray.class]?content[@"parts"]:nil;
+   NSDictionary *part=parts.count && [parts.firstObject isKindOfClass:NSDictionary.class]?parts.firstObject:nil;
+   NSString *text=[part[@"text"] isKindOfClass:NSString.class]?part[@"text"]:nil;
+   NSDictionary *apiError=[json[@"error"] isKindOfClass:NSDictionary.class]?json[@"error"]:nil;
+   self.response.text=text?:apiError[@"message"]?:[NSString stringWithFormat:@"Gemini request failed (HTTP %ld).",(long)((NSHTTPURLResponse *)response).statusCode];
   });
  }] resume];
 }
