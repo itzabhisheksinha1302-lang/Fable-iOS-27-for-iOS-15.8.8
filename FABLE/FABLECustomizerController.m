@@ -29,6 +29,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
 @property (nonatomic, strong) UISwitch *glassDockEnabled;
 @property (nonatomic, strong) UISwitch *appTabBarEnabled;
 @property (nonatomic, strong) UISwitch *appAlertsEnabled;
+@property (nonatomic, strong) UISwitch *keyboardGlassEnabled;
 @property (nonatomic, strong) UISwitch *controlCentreGlassEnabled;
 @property (nonatomic, weak) UIWindow *hostWindow;
 @end
@@ -141,6 +142,9 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     y += 44;
     self.appAlertsEnabled = [self addSwitch:@"Rounded app alert surfaces" y:y];
     [self.appAlertsEnabled addTarget:self action:@selector(saveSettings) forControlEvents:UIControlEventValueChanged];
+    y += 42;
+    self.keyboardGlassEnabled = [self addSwitch:@"iPhone X Liquid Glass keyboard" y:y];
+    [self.keyboardGlassEnabled addTarget:self action:@selector(saveSettings) forControlEvents:UIControlEventValueChanged];
     y += 48;
     UILabel *note = [[UILabel alloc] initWithFrame:CGRectMake(20,y,width-40,38)];
     note.text = @"Changes are stored as FABLE preferences. System-wide visual hooks are enabled progressively as each module is implemented.";
@@ -235,6 +239,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     self.glassDockEnabled.on = [d objectForKey:@"HomeGlassDock"] ? [d boolForKey:@"HomeGlassDock"] : YES;
     self.appTabBarEnabled.on = [d objectForKey:@"AppTabBarGlassEnabled"] ? [d boolForKey:@"AppTabBarGlassEnabled"] : YES;
     self.appAlertsEnabled.on = [d objectForKey:@"AppAlertGlassEnabled"] ? [d boolForKey:@"AppAlertGlassEnabled"] : YES;
+    self.keyboardGlassEnabled.on = [d objectForKey:@"KeyboardGlassEnabled"] ? [d boolForKey:@"KeyboardGlassEnabled"] : YES;
     [self updatePreview];
 }
 - (void)updatePreview {
@@ -278,6 +283,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [d setBool:self.glassDockEnabled.on forKey:@"HomeGlassDock"];
     [d setBool:self.appTabBarEnabled.on forKey:@"AppTabBarGlassEnabled"];
     [d setBool:self.appAlertsEnabled.on forKey:@"AppAlertGlassEnabled"];
+    [d setBool:self.keyboardGlassEnabled.on forKey:@"KeyboardGlassEnabled"];
     [d synchronize];
     [[NSNotificationCenter defaultCenter] postNotificationName:@"com.fable.ios27.preferencesChanged" object:nil];
     [[FABLEDIslandController shared] refresh];
