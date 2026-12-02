@@ -52,7 +52,9 @@
     self.date=[[FABLEDraggablePreviewItem alloc] initWithFrame:CGRectMake(24,24,w-84,22)]; NSDateFormatter *dateFormatter=[NSDateFormatter new]; dateFormatter.dateFormat=@"EEEE, MMMM d"; self.date.text=[dateFormatter stringFromDate:NSDate.date]; self.date.textAlignment=NSTextAlignmentCenter; self.date.font=[UIFont systemFontOfSize:12 weight:UIFontWeightMedium]; self.date.textColor=UIColor.whiteColor; [self.wallpaper addSubview:self.date];
     self.clock=[[FABLEDraggablePreviewItem alloc] initWithFrame:CGRectMake(12,54,w-60,105)]; NSDateFormatter *timeFormatter=[NSDateFormatter new]; timeFormatter.dateFormat=@"h:mm"; self.clock.text=[timeFormatter stringFromDate:NSDate.date]; self.clock.textAlignment=NSTextAlignmentCenter; self.clock.font=[UIFont systemFontOfSize:76 weight:UIFontWeightLight]; self.clock.textColor=UIColor.whiteColor; [self.wallpaper addSubview:self.clock];
     self.widget=[[FABLEDraggablePreviewItem alloc] initWithFrame:CGRectMake(24,154,w-84,34)]; self.widget.text=@"＋  Weather     Calendar     Battery"; self.widget.textAlignment=NSTextAlignmentCenter; self.widget.font=[UIFont systemFontOfSize:10 weight:UIFontWeightSemibold]; self.widget.textColor=UIColor.whiteColor; self.widget.backgroundColor=[UIColor colorWithWhite:1 alpha:0.15]; self.widget.layer.cornerRadius=14; self.widget.clipsToBounds=YES; [self.wallpaper addSubview:self.widget];
-    self.notificationStack=[[FABLEGlassSurface alloc] initWithFrame:CGRectMake(18,196,w-72,78)]; self.notificationStack.cornerRadius=17; self.notificationStack.tintColor=[UIColor colorWithWhite:1 alpha:0.18]; self.notificationStack.highlightOpacity=0.12; [self.notificationStack applyMaterial]; [self.wallpaper addSubview:self.notificationStack];\n    UIPanGestureRecognizer *notificationPan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragNotificationStack:)];\n    [self.notificationStack addGestureRecognizer:notificationPan];
+    self.notificationStack=[[FABLEGlassSurface alloc] initWithFrame:CGRectMake(18,196,w-72,78)]; self.notificationStack.cornerRadius=17; self.notificationStack.tintColor=[UIColor colorWithWhite:1 alpha:0.18]; self.notificationStack.highlightOpacity=0.12; [self.notificationStack applyMaterial]; [self.wallpaper addSubview:self.notificationStack];
+    UIPanGestureRecognizer *notificationPan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragNotificationStack:)];
+    [self.notificationStack addGestureRecognizer:notificationPan];
     NSArray *noticeTitles=@[@"Messages",@"Calendar",@"FABLE Preview"];
     NSArray *noticeBodies=@[@"A new message notification",@"Your next event is coming up",@"Liquid Glass notification stack"];
     for (NSInteger i=0;i<3;i++) { UIView *row=[[UIView alloc] initWithFrame:CGRectMake(8,i*25+2,self.notificationStack.bounds.size.width-16,23)]; UILabel *app=[[UILabel alloc] initWithFrame:CGRectMake(4,1,90,11)]; app.text=noticeTitles[i]; app.font=[UIFont systemFontOfSize:8 weight:UIFontWeightBold]; app.textColor=UIColor.labelColor; [row addSubview:app]; UILabel *body=[[UILabel alloc] initWithFrame:CGRectMake(4,11,row.bounds.size.width-8,11)]; body.text=noticeBodies[i]; body.font=[UIFont systemFontOfSize:8]; body.textColor=UIColor.secondaryLabelColor; [row addSubview:body]; [self.notificationStack addSubview:row]; }
@@ -82,7 +84,15 @@
     for (NSInteger i=0;i<keys.count;i++) { NSString *value=[d stringForKey:keys[i]]; FABLEDraggablePreviewItem *item=(FABLEDraggablePreviewItem *)items[i]; if (value.length) item.frame=CGRectFromString(value); }
     [self updatePreview];
 }
-- (void)dragNotificationStack:(UIPanGestureRecognizer *)gesture {\n    CGPoint delta=[gesture translationInView:self.wallpaper];\n    CGPoint center=self.notificationStack.center;\n    center.x=MIN(self.wallpaper.bounds.size.width-self.notificationStack.bounds.size.width/2,MAX(self.notificationStack.bounds.size.width/2,center.x+delta.x));\n    center.y=MIN(self.wallpaper.bounds.size.height-self.notificationStack.bounds.size.height/2,MAX(self.notificationStack.bounds.size.height/2,center.y+delta.y));\n    self.notificationStack.center=center;\n    [gesture setTranslation:CGPointZero inView:self.wallpaper];\n}\n- (void)updatePreview {
+- (void)dragNotificationStack:(UIPanGestureRecognizer *)gesture {
+    CGPoint delta=[gesture translationInView:self.wallpaper];
+    CGPoint center=self.notificationStack.center;
+    center.x=MIN(self.wallpaper.bounds.size.width-self.notificationStack.bounds.size.width/2,MAX(self.notificationStack.bounds.size.width/2,center.x+delta.x));
+    center.y=MIN(self.wallpaper.bounds.size.height-self.notificationStack.bounds.size.height/2,MAX(self.notificationStack.bounds.size.height/2,center.y+delta.y));
+    self.notificationStack.center=center;
+    [gesture setTranslation:CGPointZero inView:self.wallpaper];
+}
+- (void)updatePreview {
     self.clock.font=[UIFont systemFontOfSize:self.sizeSlider.value weight:self.style.selectedSegmentIndex==2?UIFontWeightSemibold:UIFontWeightLight];
     self.clock.transform=CGAffineTransformMake(self.widthSlider.value,0,0,self.heightSlider.value,0,0);
     self.clock.textColor=[UIColor colorWithHue:self.hueSlider.value saturation:0.25 brightness:1 alpha:1];
