@@ -21,6 +21,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
 @property (nonatomic, strong) UISegmentedControl *layoutStyle;
 @property (nonatomic, strong) UISwitch *masterEnabled;
 @property (nonatomic, strong) UISwitch *glassEnabled;
+@property (nonatomic, strong) UISwitch *gestureEnabled;
 @property (nonatomic, weak) UIWindow *hostWindow;
 @end
 
@@ -72,6 +73,9 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     y += 38;
     self.glassEnabled = [self addSwitch:@"Liquid Glass appearance" y:y];
     [self.glassEnabled addTarget:self action:@selector(saveSettings) forControlEvents:UIControlEventValueChanged];
+    y += 44;
+    self.gestureEnabled = [self addSwitch:@"iPhone X gesture navigation" y:y];
+    [self.gestureEnabled addTarget:self action:@selector(saveSettings) forControlEvents:UIControlEventValueChanged];
     y += 44;
     y = [self addSection:@"LOCK SCREEN" y:y];
     self.previewClock = [[UILabel alloc] initWithFrame:CGRectMake(20,y,width-40,76)];
@@ -189,6 +193,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     self.iconStyle.selectedSegmentIndex = [d objectForKey:@"HomeIconStyle"] ? [d integerForKey:@"HomeIconStyle"] : ([d objectForKey:@"IconStyle"] ? [d integerForKey:@"IconStyle"] : 2);
     self.masterEnabled.on = [d objectForKey:@"Enabled"] ? [d boolForKey:@"Enabled"] : YES;
     self.glassEnabled.on = [d objectForKey:@"LiquidGlassEnabled"] ? [d boolForKey:@"LiquidGlassEnabled"] : YES;
+    self.gestureEnabled.on = [d objectForKey:@"GestureNavigationEnabled"] ? [d boolForKey:@"GestureNavigationEnabled"] : YES;
     [self updatePreview];
 }
 - (void)updatePreview {
@@ -223,6 +228,8 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"HomeIconStyle"];
     [d setBool:self.masterEnabled.on forKey:@"Enabled"];
     [d setBool:self.glassEnabled.on forKey:@"LiquidGlassEnabled"];
+    [d setBool:self.gestureEnabled.on forKey:@"GestureNavigationEnabled"];
+    [d setBool:self.gestureEnabled.on forKey:@"GestureNavigationEnabled"];
     [d synchronize];
     [[NSNotificationCenter defaultCenter] postNotificationName:@"com.fable.ios27.preferencesChanged" object:nil];
     [[FABLEDIslandController shared] refresh];
@@ -241,6 +248,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"HomeIconStyle"];
     [d setBool:self.masterEnabled.on forKey:@"Enabled"];
     [d setBool:self.glassEnabled.on forKey:@"LiquidGlassEnabled"];
+    [d setBool:self.gestureEnabled.on forKey:@"GestureNavigationEnabled"];
     [d setInteger:self.layoutStyle.selectedSegmentIndex forKey:@"ClockLayout"];
     [d synchronize];
     [[NSNotificationCenter defaultCenter] postNotificationName:@"com.fable.ios27.preferencesChanged" object:nil];

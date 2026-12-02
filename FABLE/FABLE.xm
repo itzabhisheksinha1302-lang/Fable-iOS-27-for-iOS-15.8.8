@@ -22,6 +22,70 @@ static char kFABLELockGestureTargetKey;
 static char kFABLECCOriginalStyleKey;
 static NSInteger const kFABLECCGlassTag = 0xFAB131;
 
+@interface FABLEGestureController : NSObject <UIGestureRecognizerDelegate>
+@property(nonatomic,weak) UIWindow *window;
+@property(nonatomic,strong) UIView *indicator;
+- (instancetype)initWithWindow:(UIWindow *)window;
+- (void)handlePan:(UIPanGestureRecognizer *)gesture;
+@end
+
+@implementation FABLEGestureController
+- (instancetype)initWithWindow:(UIWindow *)window {
+    if ((self=[super init])) {
+        _window=window;
+        _indicator=[[UIView alloc] initWithFrame:CGRectMake((window.bounds.size.width-108.0)/2.0,window.bounds.size.height-12.0,108.0,4.0)];
+        _indicator.backgroundColor=[UIColor colorWithWhite:1.0 alpha:0.78];
+        _indicator.layer.cornerRadius=2.0;
+        _indicator.layer.shadowColor=UIColor.blackColor.CGColor;
+        _indicator.layer.shadowOpacity=0.22;
+        _indicator.layer.shadowRadius=3.0;
+        _indicator.userInteractionEnabled=NO;
+        _indicator.autoresizingMask=UIViewAutoresizingFlexibleTopMargin|UIViewAutoresizingFlexibleLeftMargin|UIViewAutoresizingFlexibleRightMargin;
+        [window addSubview:_indicator];
+        UIPanGestureRecognizer *pan=[[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handlePan:)];
+        pan.cancelsTouchesInView=NO;
+        pan.delaysTouchesBegan=NO;
+        pan.delegate=self;
+        [window addGestureRecognizer:pan];
+    }
+    return self;
+}
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
+    CGPoint point=[touch locationInView:self.window];
+    return point.y >= self.window.bounds.size.height-44.0;
+}
+- (void)handlePan:(UIPanGestureRecognizer *)gesture {
+    NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    BOOL enabled=(![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"]);
+    BOOL gestures=(![prefs objectForKey:@"GestureNavigationEnabled"] || [prefs boolForKey:@"GestureNavigationEnabled"]);
+    self.indicator.hidden=!(enabled && gestures);
+    if (!enabled || !gestures || gesture.state!=UIGestureRecognizerStateEnded) return;
+    CGPoint velocity=[gesture velocityInView:self.window];
+    CGPoint translation=[gesture translationInView:self.window];
+    Class switcherClass=objc_getClass("SBMainSwitcherViewController");
+    SEL sharedSelector=NSSelectorFromString(@"sharedInstance");
+    id switcher=nil;
+    if (switcherClass && [switcherClass respondsToSelector:sharedSelector])
+        switcher=((id(*)(id,SEL))objc_msgSend)(switcherClass,sharedSelector);
+    if (translation.y < -72.0 || velocity.y < -650.0) {
+        SEL activate=NSSelectorFromString(@"activateSwitcher");
+        if (switcher && [switcher respondsToSelector:activate])
+            ((void(*)(id,SEL))objc_msgSend)(switcher,activate);
+    } else if (translation.y > 65.0 || velocity.y > 650.0) {
+        SEL dismiss=NSSelectorFromString(@"dismissSwitcher");
+        if (switcher && [switcher respondsToSelector:dismiss])
+            ((void(*)(id,SEL))objc_msgSend)(switcher,dismiss);
+    }
+}
+@end
+
+static char kFABLEGestureControllerKey;
+static void FABLEInstallGestureNavigation(UIWindow *window) {
+    if (!window || window.windowLevel > UIWindowLevelNormal || objc_getAssociatedObject(window,&kFABLEGestureControllerKey)) return;
+    FABLEGestureController *controller=[[FABLEGestureController alloc] initWithWindow:window];
+    objc_setAssociatedObject(window,&kFABLEGestureControllerKey,controller,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
 @interface CCUIContentModuleContentContainerView : UIView
 @end
 
@@ -292,11 +356,18 @@ static void FABLEStyleClockLabels(UIView *view, CGFloat size, CGFloat width, CGF
     [[NSNotificationCenter defaultCenter] addObserverForName:@"com.fable.ios27.preferencesChanged" object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
         for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
             if (![scene isKindOfClass:UIWindowScene.class]) continue;
-            for (UIWindow *window in ((UIWindowScene *)scene).windows) FABLERefreshIconTree(window);
+            for (UIWindow *window in ((UIWindowScene *)scene).windows) {
+                FABLERefreshIconTree(window);
+                FABLEInstallGestureNavigation(window);
+            }
         }
     }];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [[FABLEDIslandController shared] installIfNeeded];
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (![scene isKindOfClass:UIWindowScene.class]) continue;
+            for (UIWindow *window in ((UIWindowScene *)scene).windows) FABLEInstallGestureNavigation(window);
+        }
     });
 }
 %end
