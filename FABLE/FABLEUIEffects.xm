@@ -5,6 +5,9 @@
 %hook UITabBar
 - (void)layoutSubviews {
     %orig;
+    NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    if ([prefs objectForKey:@"Enabled"] && ![prefs boolForKey:@"Enabled"]) return;
+    if ([prefs objectForKey:@"LiquidGlassEnabled"] && ![prefs boolForKey:@"LiquidGlassEnabled"]) return;
     if (@available(iOS 13.0, *)) {
         UITabBarAppearance *appearance = [self.standardAppearance copy];
         [appearance configureWithDefaultBackground];
@@ -26,6 +29,9 @@
 %hook UIAlertController
 - (void)viewDidLayoutSubviews {
     %orig;
+    NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    if ([prefs objectForKey:@"Enabled"] && ![prefs boolForKey:@"Enabled"]) return;
+    if ([prefs objectForKey:@"LiquidGlassEnabled"] && ![prefs boolForKey:@"LiquidGlassEnabled"]) return;
     if (@available(iOS 13.0, *)) {
         self.view.layer.cornerRadius = 25.0;
         self.view.layer.cornerCurve = kCACornerCurveContinuous;
