@@ -34,7 +34,6 @@
  if(key.length==0){self.response.text=@"Add your Gemini API key first.";return;}
  if(prompt.length==0)return;
  self.send.enabled=NO;self.response.text=@"Connecting to Gemini…";
- NSString *escaped=[key stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet];
  NSURL *url=[NSURL URLWithString:@"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"];
  NSDictionary *body=@{@"contents":@[@{@"parts":@[@{@"text":prompt}]}]};
  NSMutableURLRequest *request=[NSMutableURLRequest requestWithURL:url];request.HTTPMethod=@"POST";request.timeoutInterval=35;request.HTTPBody=[NSJSONSerialization dataWithJSONObject:body options:0 error:nil];[request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
