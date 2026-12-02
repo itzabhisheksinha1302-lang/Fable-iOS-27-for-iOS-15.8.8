@@ -1,9 +1,23 @@
 #import <UIKit/UIKit.h>
 #import "FABLEPreferences.h"
 #import "FABLEDIslandController.h"
-#import "FABLEGlassSurface.h"
+#import "FABLEGlassSurface.h"\n#import "FABLELockStudioController.h"
 #import <objc/message.h>
 #import <objc/runtime.h>
+
+@interface FABLELockScreenGestureTarget : NSObject
+- (void)openStudio:(UILongPressGestureRecognizer *)gesture;
+@end
+@implementation FABLELockScreenGestureTarget
+- (void)openStudio:(UILongPressGestureRecognizer *)gesture {
+    if (gesture.state != UIGestureRecognizerStateBegan) return;
+    UIView *source = gesture.view;
+    UIWindow *window = source.window;
+    if (!window) return;
+    [[FABLELockStudioController shared] presentFromWindow:window];
+}
+@end
+static char kFABLELockGestureTargetKey;
 
 static UIView *FABLEFindIconImageView(UIView *view) {
     for (UIView *child in view.subviews) {
