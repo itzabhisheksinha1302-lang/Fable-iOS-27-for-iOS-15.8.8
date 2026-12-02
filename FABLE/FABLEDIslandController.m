@@ -36,6 +36,8 @@
 @property (nonatomic, strong) NSDate *countdownEndDate;
 @property (nonatomic) BOOL countdownUIActive;
 @property (nonatomic, copy) dispatch_block_t dismissBlock;
+@property (nonatomic) BOOL expanded;
+@property (nonatomic) BOOL userCollapsed;
 @end
 
 @implementation FABLEDIslandController
@@ -68,6 +70,7 @@
     NSDictionary *info = MPNowPlayingInfoCenter.defaultCenter.nowPlayingInfo;
     NSString *trackTitle = info[MPMediaItemPropertyTitle];
     BOOL hasCurrentTrack = [trackTitle isKindOfClass:NSString.class] && trackTitle.length > 0;
+    if (self.userCollapsed) return;
     if (player.playbackState == MPMusicPlaybackStatePlaying || hasCurrentTrack) {
         [self showCurrentMedia];
         [self updatePlaybackButton];
@@ -133,6 +136,15 @@
     }
     return YES;
 }
+- (void)handlePillTap {
+    if (self.expanded) {
+        self.userCollapsed = YES;
+        [self dismiss];
+    } else {
+        self.userCollapsed = NO;
+        [self showCurrentMedia];
+    }
+}
 - (void)openCustomizer:(UILongPressGestureRecognizer *)gesture {
     if (gesture.state == UIGestureRecognizerStateBegan) [[FABLECustomizerController shared] presentFromWindow:self.window];
 }
@@ -143,7 +155,7 @@
     return controller;
 }
 - (void)installIfNeeded {
-    if (![FABLEPreferences shared].islandEnabled) { self.window.hidden = YES; return; }
+    if (![FABLEPreferences shared].enabled || ![FABLEPreferences shared].islandEnabled) { self.window.hidden = YES; return; }
     if (self.window) { self.window.hidden = NO; return; }
     UIWindowScene *scene = nil;
     for (UIScene *candidate in UIApplication.sharedApplication.connectedScenes) {
@@ -164,7 +176,7 @@
     [self.pill applyMaterial];
     self.pill.clipsToBounds=NO; // Let the Siri orb glow beyond the capsule edge.
     [self.window.rootViewController.view addSubview:self.pill];
-    UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(showCurrentMedia)];
+    UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handlePillTap)];
     tap.cancelsTouchesInView = NO;
     tap.delegate=self;
     [self.pill addGestureRecognizer:tap];
@@ -172,18 +184,19 @@
     customizePress.minimumPressDuration = 0.55;
     [self.pill addGestureRecognizer:customizePress];
     self.assistantOrb=[[UIView alloc]initWithFrame:CGRectMake((width-38.0)/2.0,-4.0,38.0,38.0)];
+    self.assistantOrb.backgroundColor=[UIColor colorWithWhite:0.035 alpha:0.98];
     self.assistantOrb.layer.cornerRadius=19.0;
-    self.assistantOrb.layer.borderWidth=1.0;
-    self.assistantOrb.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.78].CGColor;
-    self.assistantOrb.layer.shadowColor=[UIColor colorWithRed:0.22 green:0.58 blue:1 alpha:1].CGColor;
-    self.assistantOrb.layer.shadowOpacity=0.9;
-    self.assistantOrb.layer.shadowRadius=13.0;
-    self.assistantOrb.layer.shadowOffset=CGSizeZero;
+    self.assistantOrb.layer.borderWidth=0.65;
+    self.assistantOrb.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.30].CGColor;
+    self.assistantOrb.layer.shadowColor=UIColor.blackColor.CGColor;
+    self.assistantOrb.layer.shadowOpacity=0.34;
+    self.assistantOrb.layer.shadowRadius=9.0;
+    self.assistantOrb.layer.shadowOffset=CGSizeMake(0,2);
     CAGradientLayer *assistantGlow=[CAGradientLayer layer];
     assistantGlow.frame=self.assistantOrb.bounds;
     assistantGlow.cornerRadius=19.0;
-    assistantGlow.colors=@[(id)[UIColor colorWithRed:0.24 green:0.72 blue:1 alpha:1].CGColor,(id)[UIColor colorWithRed:0.48 green:0.38 blue:1 alpha:0.98].CGColor,(id)[UIColor colorWithRed:0.20 green:0.90 blue:0.82 alpha:0.96].CGColor];
-    assistantGlow.startPoint=CGPointMake(0.05,0.1);assistantGlow.endPoint=CGPointMake(0.95,0.9);
+    assistantGlow.colors=@[(id)[UIColor colorWithRed:0.055 green:0.070 blue:0.105 alpha:1].CGColor,(id)[UIColor colorWithRed:0.105 green:0.135 blue:0.185 alpha:1].CGColor,(id)[UIColor colorWithRed:0.075 green:0.125 blue:0.145 alpha:1].CGColor];
+    assistantGlow.startPoint=CGPointMake(0.08,0.05);assistantGlow.endPoint=CGPointMake(0.92,0.95);
     [self.assistantOrb.layer addSublayer:assistantGlow];
     [self.pill addSubview:self.assistantOrb];
     self.assistantOrbButton=[UIButton buttonWithType:UIButtonTypeCustom];
@@ -191,9 +204,6 @@
     self.assistantOrbButton.accessibilityLabel=@"Open FABLE Intelligence";
     [self.assistantOrbButton addTarget:self action:@selector(openIntelligence) forControlEvents:UIControlEventTouchUpInside];
     [self.pill addSubview:self.assistantOrbButton];
-    CABasicAnimation *orbPulse=[CABasicAnimation animationWithKeyPath:@"transform.scale"];
-    orbPulse.fromValue=@0.96;orbPulse.toValue=@1.06;orbPulse.duration=1.8;orbPulse.autoreverses=YES;orbPulse.repeatCount=HUGE_VALF;
-    [self.assistantOrb.layer addAnimation:orbPulse forKey:@"fable.dynamic-island.assistant-pulse"];
     self.titleLabel = [UILabel new];
     self.titleLabel.textColor = UIColor.whiteColor;
     self.titleLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
@@ -252,7 +262,15 @@
 }
 - (void)refresh {
     [[FABLEPreferences shared] reload];
+    if (![FABLEPreferences shared].enabled || ![FABLEPreferences shared].islandEnabled) {
+        if (self.dismissBlock) { dispatch_block_cancel(self.dismissBlock); self.dismissBlock = nil; }
+        self.expanded = NO;
+        self.userCollapsed = NO;
+        self.window.hidden = YES;
+        return;
+    }
     [self installIfNeeded];
+    if (self.pill) [self dismiss];
 }
 - (void)layoutExpandedContent {
     self.titleLabel.frame = CGRectMake(48, 9, self.pill.bounds.size.width-150, 17);
@@ -265,7 +283,8 @@
 - (void)showMusicTitle:(NSString *)title subtitle:(NSString *)subtitle {
     if (self.dismissBlock) { dispatch_block_cancel(self.dismissBlock); self.dismissBlock = nil; }
     [self installIfNeeded];
-    if (!self.pill) return;
+    if (!self.pill || self.window.hidden) return;
+    self.expanded = YES;
     CGFloat width = MIN(300.0, self.window.bounds.size.width - 28.0);
     self.titleLabel.text = title;
     self.subtitleLabel.text = subtitle;
@@ -305,6 +324,7 @@
 - (void)dismiss {
     if (self.dismissBlock) { dispatch_block_cancel(self.dismissBlock); self.dismissBlock = nil; }
     if (!self.pill) return;
+    self.expanded = NO;
     CGFloat width = MIN(126.0, self.window.bounds.size.width - 40.0);
     [UIView animateWithDuration:0.28 delay:0 usingSpringWithDamping:0.82 initialSpringVelocity:0.3 options:UIViewAnimationOptionCurveEaseInOut animations:^{
         self.pill.frame = CGRectMake((self.window.bounds.size.width-width)/2.0, 7.0, width, 30.0);
