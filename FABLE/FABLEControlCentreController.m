@@ -53,12 +53,15 @@
     page.tag=2000+pageIndex;
     NSString *key=[NSString stringWithFormat:@"CustomControls_%ld",(long)pageIndex];
     NSArray *saved=[[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"] arrayForKey:key] ?: @[];
+    // Pack controls by rows so a full-width tile never overlaps a small tile.
     NSInteger gridSlot=0;
     for(id item in saved){
         NSInteger type=[item isKindOfClass:NSDictionary.class]?[item[@"type"] integerValue]:[item integerValue];
         NSInteger shape=[item isKindOfClass:NSDictionary.class]?[item[@"shape"] integerValue]:0;
+        BOOL fullWidth=(shape==0 || type>=2);
+        if(fullWidth && gridSlot%2!=0) gridSlot++;
         [self buildCustomControl:type shape:shape slot:gridSlot page:page];
-        gridSlot += (shape==0 || type>=2)?2:1;
+        gridSlot += fullWidth?2:1;
     }
     UIButton *add=[UIButton buttonWithType:UIButtonTypeSystem];
     add.frame=CGRectMake(12,page.bounds.size.height-48,page.bounds.size.width-24,36);
