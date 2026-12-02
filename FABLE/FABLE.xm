@@ -51,29 +51,29 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
 
     imageView.transform = CGAffineTransformMakeScale(large ? 1.06 : 1.0, large ? 1.06 : 1.0);
     UIView *overlay = [imageView viewWithTag:0xFAB127];
-    if (style == 2) {
+    if (style == 1 || style == 2 || style == 3) {
         if (!overlay) {
             overlay = [[UIView alloc] initWithFrame:imageView.bounds];
             overlay.tag = 0xFAB127;
             overlay.userInteractionEnabled = NO;
             overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-            overlay.layer.cornerRadius = 14.0;
-            overlay.layer.borderWidth = 0.7;
-            overlay.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.62].CGColor;
             [imageView addSubview:overlay];
         }
-        overlay.backgroundColor = [UIColor colorWithWhite:1 alpha:0.07];
         overlay.hidden = NO;
+        overlay.layer.cornerRadius = 14.0;
+        overlay.layer.borderWidth = style == 2 ? 0.7 : 0.45;
+        overlay.layer.borderColor = [UIColor colorWithWhite:1 alpha:(style == 2 ? 0.62 : 0.28)].CGColor;
+        if (style == 1) overlay.backgroundColor = [UIColor colorWithRed:0.20 green:0.48 blue:0.96 alpha:0.28];
+        else if (style == 2) overlay.backgroundColor = [UIColor colorWithWhite:1 alpha:0.12];
+        else overlay.backgroundColor = [UIColor colorWithWhite:0.02 alpha:0.48];
         imageView.layer.cornerRadius = 14.0;
         imageView.clipsToBounds = YES;
-    } else if (overlay) {
+    } else {
         [overlay removeFromSuperview];
         imageView.layer.borderWidth = 0;
         imageView.clipsToBounds = NO;
     }
-    if (style == 1) imageView.tintColor = [UIColor colorWithRed:0.30 green:0.56 blue:0.98 alpha:1];
-    else if (style == 3) imageView.tintColor = [UIColor colorWithWhite:0.94 alpha:1];
-    else imageView.tintColor = UIColor.whiteColor;
+    imageView.tintColor = UIColor.whiteColor;
 }
 
 
