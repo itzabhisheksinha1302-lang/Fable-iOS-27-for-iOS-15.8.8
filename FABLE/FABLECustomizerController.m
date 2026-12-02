@@ -68,8 +68,10 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     CGFloat y = 12;
     y = [self addSection:@"SYSTEM" y:y];
     self.masterEnabled = [self addSwitch:@"Enable FABLE system effects" y:y];
+    [self.masterEnabled addTarget:self action:@selector(saveSettings) forControlEvents:UIControlEventValueChanged];
     y += 38;
     self.glassEnabled = [self addSwitch:@"Liquid Glass appearance" y:y];
+    [self.glassEnabled addTarget:self action:@selector(saveSettings) forControlEvents:UIControlEventValueChanged];
     y += 44;
     y = [self addSection:@"LOCK SCREEN" y:y];
     self.previewClock = [[UILabel alloc] initWithFrame:CGRectMake(20,y,width-40,76)];
@@ -196,6 +198,20 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     self.previewClock.textColor = [UIColor colorWithHue:self.clockHue.value saturation:0.34 brightness:0.98 alpha:1.0];
     self.panel.tintColor = [UIColor colorWithWhite:0.92 alpha:self.glassTint.value];
     [self.panel applyMaterial];
+
+    // Persist slider changes as they move so the system preview tracks the editor.
+    NSUserDefaults *d = [[NSUserDefaults alloc] initWithSuiteName:kFABLEPrefs];
+    [d setFloat:self.clockWidth.value forKey:@"ClockWidth"];
+    [d setFloat:self.clockHeight.value forKey:@"ClockHeight"];
+    [d setFloat:self.clockHue.value forKey:@"ClockHue"];
+    [d setFloat:self.clockWidth.value forKey:@"LockClockWidth"];
+    [d setFloat:self.clockHeight.value forKey:@"LockClockHeight"];
+    [d setFloat:self.clockHue.value forKey:@"LockClockHue"];
+    [d setFloat:self.wallpaperDim.value forKey:@"WallpaperDim"];
+    [d setFloat:self.glassTint.value forKey:@"GlassIntensity"];
+    [d setInteger:self.layoutStyle.selectedSegmentIndex forKey:@"ClockLayout"];
+    [d synchronize];
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"com.fable.ios27.preferencesChanged" object:nil];
 }
 - (void)openHomeStudio { [[FABLEHomeStudioController shared] presentFromWindow:self.hostWindow]; }
 - (void)openLockStudio { [[FABLELockStudioController shared] presentFromWindow:self.hostWindow]; }
