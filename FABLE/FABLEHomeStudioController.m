@@ -17,7 +17,7 @@
 @implementation FABLEHomeStudioController
 + (instancetype)shared {static id x;static dispatch_once_t once;dispatch_once(&once,^{x=[self new];});return x;}
 - (void)loadView {
- self.view=[[UIView alloc]initWithFrame:UIScreen.mainScreen.bounds];self.view.backgroundColor=[UIColor colorWithWhite:0 alpha:0.5];
+ self.view=[[UIView alloc]initWithFrame:UIScreen.mainScreen.bounds];self.view.overrideUserInterfaceStyle=UIUserInterfaceStyleDark;self.view.backgroundColor=[UIColor colorWithWhite:0 alpha:0.48];
  CGFloat w=MIN(350,self.view.bounds.size.width-24),h=MIN(620,self.view.bounds.size.height-24);
  self.panel=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake((self.view.bounds.size.width-w)/2,(self.view.bounds.size.height-h)/2,w,h)];self.panel.cornerRadius=26;self.panel.tintColor=[UIColor colorWithWhite:0.08 alpha:0.78];self.panel.highlightOpacity=0.13;[self.panel applyMaterial];[self.view addSubview:self.panel];
  UILabel *title=[[UILabel alloc]initWithFrame:CGRectMake(18,14,w-60,28)];title.text=@"Home Screen Studio";title.font=[UIFont systemFontOfSize:20 weight:UIFontWeightBold];title.textColor=UIColor.labelColor;[self.panel addSubview:title];
@@ -54,9 +54,9 @@
    v.transform=CGAffineTransformMakeScale(scale,scale);
    UIImageView *iv=(UIImageView *)[v viewWithTag:900+(v.tag-800)];
    NSInteger style=self.icons.selectedSegmentIndex;
-   v.layer.borderWidth=style==2?0.8:0;
-   v.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.48].CGColor;
-   v.backgroundColor=style==0?[UIColor colorWithWhite:1 alpha:0.82]:(style==1?[UIColor colorWithRed:0.28 green:0.58 blue:0.98 alpha:0.58]:(style==2?[UIColor colorWithWhite:1 alpha:0.25]:[UIColor colorWithWhite:0.05 alpha:0.82]));
+   v.layer.borderWidth=style==2?0.45:(style==3?0.35:0);
+   v.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.24].CGColor;
+   v.backgroundColor=style==0?[UIColor colorWithWhite:1 alpha:0.82]:(style==1?[UIColor colorWithRed:0.22 green:0.46 blue:0.82 alpha:0.30]:(style==2?[UIColor colorWithWhite:1 alpha:0.075]:[UIColor colorWithWhite:0.015 alpha:0.68]));
    iv.tintColor=(style==1||style==3)?UIColor.whiteColor:UIColor.systemBlueColor;
   }
  }

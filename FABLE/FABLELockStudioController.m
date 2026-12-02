@@ -43,6 +43,7 @@
 + (instancetype)shared { static id x; static dispatch_once_t once; dispatch_once(&once,^{x=[self new];}); return x; }
 - (void)loadView {
     self.view=[[UIView alloc] initWithFrame:UIScreen.mainScreen.bounds];
+    self.view.overrideUserInterfaceStyle=UIUserInterfaceStyleDark;
     self.view.backgroundColor=[UIColor colorWithWhite:0 alpha:0.55];
     CGFloat w=MIN(350,self.view.bounds.size.width-24), h=MIN(630,self.view.bounds.size.height-24);
     self.card=[[FABLEGlassSurface alloc] initWithFrame:CGRectMake((self.view.bounds.size.width-w)/2,(self.view.bounds.size.height-h)/2,w,h)];

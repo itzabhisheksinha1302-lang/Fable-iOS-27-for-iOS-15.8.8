@@ -2,7 +2,7 @@ name: Build FABLE rootless package
 
 on:
   push:
-    branches: [main]
+    branches: [main, fable-visual-redesign]
   workflow_dispatch:
 
 permissions:

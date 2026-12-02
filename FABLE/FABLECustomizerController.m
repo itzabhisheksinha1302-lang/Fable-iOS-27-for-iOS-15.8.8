@@ -43,6 +43,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
 }
 - (void)loadView {
     self.view = [[UIView alloc] initWithFrame:UIScreen.mainScreen.bounds];
+    self.view.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
     self.view.backgroundColor = [UIColor colorWithWhite:0 alpha:0.42];
     UIBlurEffect *backdrop = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterialDark];
     UIVisualEffectView *blur = [[UIVisualEffectView alloc] initWithEffect:backdrop];

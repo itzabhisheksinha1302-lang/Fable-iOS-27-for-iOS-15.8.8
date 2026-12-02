@@ -168,6 +168,7 @@
     self.window.backgroundColor = UIColor.clearColor;
     self.window.rootViewController = [UIViewController new];
     self.window.rootViewController.view.backgroundColor = UIColor.clearColor;
+    self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
     CGFloat width = MIN(126.0, self.window.bounds.size.width - 40.0);
     self.pill = [[FABLEGlassSurface alloc] initWithFrame:CGRectMake((self.window.bounds.size.width-width)/2.0, 7.0, width, 30.0)];
     self.pill.cornerRadius = 16.0;

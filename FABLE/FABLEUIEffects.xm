@@ -33,9 +33,9 @@ static void FABLEStyleKeyboardTree(UIView *view, BOOL enabled) {
                 glass.tag=kFABLEKeyboardKeyGlassTag;
                 glass.userInteractionEnabled=NO;
                 glass.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;
-                glass.backgroundColor=[UIColor colorWithWhite:1 alpha:0.18];
-                glass.layer.borderWidth=0.65;
-                glass.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.42].CGColor;
+                glass.backgroundColor=[UIColor colorWithWhite:1 alpha:0.075];
+                glass.layer.borderWidth=0.5;
+                glass.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.20].CGColor;
                 glass.layer.cornerRadius=MAX(6.0,MIN(view.bounds.size.width,view.bounds.size.height)*0.17);
                 [view insertSubview:glass atIndex:0];
             } else {
@@ -94,8 +94,8 @@ static void FABLEApplyKeyboardGlass(UIWindow *window) {
         UITabBarAppearance *appearance = [self.standardAppearance copy];
         [appearance configureWithDefaultBackground];
         appearance.backgroundEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
-        appearance.backgroundColor = [UIColor colorWithWhite:1 alpha:0.12];
-        appearance.shadowColor = [UIColor colorWithWhite:1 alpha:0.18];
+        appearance.backgroundColor = [UIColor colorWithWhite:1 alpha:0.045];
+        appearance.shadowColor = [UIColor colorWithWhite:1 alpha:0.08];
         self.standardAppearance = appearance;
         if (@available(iOS 15.0, *)) self.scrollEdgeAppearance = appearance;
     }
@@ -133,10 +133,10 @@ static void FABLEApplyKeyboardGlass(UIWindow *window) {
     lens=[[UIView alloc] initWithFrame:CGRectMake((button.bounds.size.width-diameter)/2.0,(button.bounds.size.height-diameter)/2.0,diameter,diameter)];
     lens.tag=lensTag;
     lens.userInteractionEnabled=NO;
-    lens.backgroundColor=[UIColor colorWithWhite:1 alpha:0.22];
+    lens.backgroundColor=[UIColor colorWithWhite:1 alpha:0.10];
     lens.layer.cornerRadius=diameter/2.0;
-    lens.layer.borderWidth=0.5;
-    lens.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.34].CGColor;
+    lens.layer.borderWidth=0.45;
+    lens.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.20].CGColor;
     [button addSubview:lens];
     lens.alpha=0.75;
     lens.transform=CGAffineTransformMakeScale(0.72,0.72);

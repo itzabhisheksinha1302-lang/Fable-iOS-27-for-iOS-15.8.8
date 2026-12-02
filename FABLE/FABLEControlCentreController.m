@@ -19,10 +19,10 @@
 @implementation FABLEControlCentreController
 + (instancetype)shared {static id x;static dispatch_once_t once;dispatch_once(&once,^{x=[self new];});return x;}
 - (void)loadView {
- self.view=[[UIView alloc]initWithFrame:UIScreen.mainScreen.bounds];self.view.backgroundColor=[UIColor colorWithWhite:0 alpha:0.42];
+ self.view=[[UIView alloc]initWithFrame:UIScreen.mainScreen.bounds];self.view.overrideUserInterfaceStyle=UIUserInterfaceStyleDark;self.view.backgroundColor=[UIColor colorWithWhite:0 alpha:0.48];
  CGFloat w=MIN(350,self.view.bounds.size.width-24),h=MIN(570,self.view.bounds.size.height-50);
- self.panel=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake((self.view.bounds.size.width-w)/2,(self.view.bounds.size.height-h)/2,w,h)];self.panel.cornerRadius=30;self.panel.tintColor=[UIColor colorWithWhite:0.94 alpha:0.22];[self.panel applyMaterial];[self.view addSubview:self.panel];
- UILabel *title=[[UILabel alloc]initWithFrame:CGRectMake(20,16,w-40,28)];title.text=@"Control Centre";title.font=[UIFont systemFontOfSize:21 weight:UIFontWeightBold];title.textColor=UIColor.labelColor;[self.panel addSubview:title];
+ self.panel=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake((self.view.bounds.size.width-w)/2,(self.view.bounds.size.height-h)/2,w,h)];self.panel.cornerRadius=26;self.panel.tintColor=[UIColor colorWithWhite:0.055 alpha:0.88];self.panel.highlightOpacity=0.12;[self.panel applyMaterial];[self.view addSubview:self.panel];
+ UILabel *title=[[UILabel alloc]initWithFrame:CGRectMake(20,16,w-40,28)];title.text=@"Control Centre";title.font=[UIFont systemFontOfSize:20 weight:UIFontWeightSemibold];title.textColor=UIColor.labelColor;[self.panel addSubview:title];
  self.pages=[[UIScrollView alloc]initWithFrame:CGRectMake(12,56,w-24,h-128)];self.pages.pagingEnabled=YES;self.pages.showsHorizontalScrollIndicator=NO;[self.panel addSubview:self.pages];
  NSUserDefaults *pagePrefs=[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"];NSInteger savedPageCount=[pagePrefs integerForKey:@"ControlCentrePageCount"];if(savedPageCount<2)savedPageCount=2;if(savedPageCount>5)savedPageCount=5;
  NSArray *symbols=@[@"wifi",@"antenna.radiowaves.left.and.right",@"airplane",@"bluetooth",@"flashlight.on.fill",@"timer",@"moon.fill",@"camera.fill",@"screen.mirroring",@"bell.slash.fill",@"sun.max.fill",@"speaker.wave.2.fill"];
@@ -30,8 +30,8 @@
  for(int page=0;page<2;page++){
   UIView *p=[[UIView alloc]initWithFrame:CGRectMake(page*(w-24),0,w-24,h-128)];[self.pages addSubview:p];
   for(int j=0;j<6;j++){int idx=page*6+j;CGFloat bw=(w-48)/2.0,bh=76,x=8+(j%2)*(bw+8),y=8+(j/2)*84;
-   FABLEGlassSurface *tile=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake(x,y,bw,bh)];tile.cornerRadius=20;tile.tintColor=[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];[p addSubview:tile]; tile.tag=1200+idx;
-   UIImageView *iv=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[idx]]];iv.frame=CGRectMake(14,12,22,22);iv.tintColor=[UIColor systemBlueColor];iv.tag=1300+idx;[tile addSubview:iv];
+   FABLEGlassSurface *tile=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake(x,y,bw,bh)];tile.cornerRadius=18;tile.tintColor=[UIColor colorWithWhite:0.09 alpha:0.78];tile.highlightOpacity=0.12;tile.layer.borderWidth=0.5;tile.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.14].CGColor;[tile applyMaterial];[p addSubview:tile]; tile.tag=1200+idx;
+   UIImageView *iv=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[idx]]];iv.frame=CGRectMake(14,12,22,22);iv.tintColor=[UIColor colorWithWhite:1 alpha:0.72];iv.tag=1300+idx;[tile addSubview:iv];
    UILabel *l=[[UILabel alloc]initWithFrame:CGRectMake(14,40,bw-22,18)];l.text=names[idx];l.font=[UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];l.textColor=UIColor.labelColor;[tile addSubview:l];
    if (idx==0 || idx==1 || idx==2 || idx==3 || idx==6 || idx==7 || idx==8 || idx==9) {
     UILabel *hint=[[UILabel alloc]initWithFrame:CGRectMake(14,58,bw-22,12)];
@@ -49,7 +49,7 @@
    }
    BOOL active=NO;
    if (idx==4) { AVCaptureDevice *torch=[AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo]; active=torch.hasTorch && torch.torchActive; }
-   if(active){tile.tintColor=[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28];[tile applyMaterial];iv.tintColor=UIColor.systemBlueColor;}
+   if(active){tile.tintColor=[UIColor colorWithRed:0.16 green:0.38 blue:0.78 alpha:0.20];[tile applyMaterial];iv.tintColor=UIColor.systemBlueColor;}
   }
  }
  for(NSInteger page=2;page<savedPageCount;page++){UIView *extra=[[UIView alloc]initWithFrame:CGRectMake(page*(w-24),0,w-24,h-128)];[self.pages addSubview:extra];[self configureCustomPage:extra pageIndex:page];}
@@ -129,9 +129,9 @@
     CGFloat tileHeight=shape==1?72:76;
     CGFloat x=shape==0?8:8+(slot%2)*(bw+8),y=8+(slot/2)*84;
     FABLEGlassSurface *tile=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake(x,y,tileWidth,tileHeight)];
-    tile.cornerRadius=shape==1?36:(shape==2?18:20);tile.tintColor=[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];[page addSubview:tile];
+    tile.cornerRadius=shape==1?36:(shape==2?17:18);tile.tintColor=[UIColor colorWithWhite:0.09 alpha:0.78];tile.highlightOpacity=0.12;tile.layer.borderWidth=0.5;tile.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.14].CGColor;[tile applyMaterial];[page addSubview:tile];
     UIImageView *icon=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[type]]];
-    icon.frame=CGRectMake(shape==0?14:tileWidth/2-11,shape==0?12:7,22,22);icon.tintColor=UIColor.systemBlueColor;[tile addSubview:icon];
+    icon.frame=CGRectMake(shape==0?14:tileWidth/2-11,shape==0?12:7,22,22);icon.tintColor=[UIColor colorWithWhite:1 alpha:0.78];[tile addSubview:icon];
     UILabel *label=[[UILabel alloc]initWithFrame:CGRectMake(shape==0?14:3,shape==0?40:38,tileWidth-(shape==0?22:6),18)];
     label.text=names[type];label.font=[UIFont systemFontOfSize:shape==0?12:9 weight:UIFontWeightSemibold];label.textColor=UIColor.labelColor;label.textAlignment=shape==0?NSTextAlignmentLeft:NSTextAlignmentCenter;[tile addSubview:label];
     if(type==2){
@@ -197,7 +197,7 @@
         if([device lockForConfiguration:&error]){
             device.torchMode=turnOn?AVCaptureTorchModeOn:AVCaptureTorchModeOff;[device unlockForConfiguration];
             FABLEGlassSurface *tile=(FABLEGlassSurface *)sender.superview;
-            tile.tintColor=device.torchActive?[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28]:[UIColor colorWithWhite:1 alpha:0.16];
+            tile.tintColor=device.torchActive?[UIColor colorWithRed:0.16 green:0.38 blue:0.78 alpha:0.20]:[UIColor colorWithWhite:0.09 alpha:0.78];
             [tile applyMaterial];
         }
     }
@@ -256,7 +256,7 @@
     }
     [prefs setBool:active forKey:key]; [prefs synchronize];
     FABLEGlassSurface *tile=(FABLEGlassSurface *)[self.pages viewWithTag:1200+index];
-    if(tile){tile.tintColor=active?[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28]:[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];UIImageView *icon=(UIImageView *)[tile viewWithTag:1300+index];icon.tintColor=active?UIColor.systemBlueColor:UIColor.secondaryLabelColor;}
+    if(tile){tile.tintColor=active?[UIColor colorWithRed:0.16 green:0.38 blue:0.78 alpha:0.20]:[UIColor colorWithWhite:0.09 alpha:0.78];[tile applyMaterial];UIImageView *icon=(UIImageView *)[tile viewWithTag:1300+index];icon.tintColor=active?UIColor.systemBlueColor:UIColor.secondaryLabelColor;}
 }
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {if(object==self.pages){CGFloat page=self.pages.contentOffset.x/MAX(1,self.pages.bounds.size.width);self.pageControl.currentPage=(NSInteger)round(page);}}
 - (void)addPage {if(self.pageCount>=5)return;CGFloat w=self.pages.bounds.size.width;UIView *p=[[UIView alloc]initWithFrame:CGRectMake(self.pageCount*w,0,w,self.pages.bounds.size.height)];[self.pages addSubview:p];[self configureCustomPage:p pageIndex:self.pageCount];self.pageCount++;[[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"] setInteger:self.pageCount forKey:@"ControlCentrePageCount"];self.pages.contentSize=CGSizeMake(w*self.pageCount,self.pages.bounds.size.height);self.pageControl.numberOfPages=self.pageCount;[self.pages setContentOffset:CGPointMake((self.pageCount-1)*w,0) animated:YES];}
