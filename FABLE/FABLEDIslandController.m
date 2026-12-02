@@ -1,6 +1,7 @@
 #import "FABLEDIslandController.h"
 #import "FABLEGlassSurface.h"
 #import "FABLEPreferences.h"
+#import "FABLECustomizerController.h"
 
 @interface FABLEDIslandController ()
 @property (nonatomic, strong) UIWindow *window;
@@ -11,6 +12,9 @@
 @end
 
 @implementation FABLEDIslandController
+- (void)openCustomizer:(UILongPressGestureRecognizer *)gesture {
+    if (gesture.state == UIGestureRecognizerStateBegan) [[FABLECustomizerController shared] presentFromWindow:self.window];
+}
 + (instancetype)shared {
     static FABLEDIslandController *controller;
     static dispatch_once_t onceToken;
@@ -37,6 +41,9 @@
     self.pill.highlightOpacity = 0.10;
     [self.pill applyMaterial];
     [self.window.rootViewController.view addSubview:self.pill];
+    UILongPressGestureRecognizer *customizePress = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(openCustomizer:)];
+    customizePress.minimumPressDuration = 0.55;
+    [self.pill addGestureRecognizer:customizePress];
     self.titleLabel = [UILabel new];
     self.titleLabel.textColor = UIColor.whiteColor;
     self.titleLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
