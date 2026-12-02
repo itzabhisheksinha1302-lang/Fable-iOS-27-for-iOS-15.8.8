@@ -63,7 +63,7 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
 %hook SBIconView
 - (void)layoutSubviews {
     %orig;
-    FABLEApplyIconPreferences(self);
+    FABLEApplyIconPreferences((UIView *)self);
 }
 %end
 
@@ -72,7 +72,7 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
     %orig;
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
-    self.alpha = (enabled && [prefs boolForKey:@"HomeHideLabels"]) ? 0.0 : 1.0;
+    ((UIView *)self).alpha = (enabled && [prefs boolForKey:@"HomeHideLabels"]) ? 0.0 : 1.0;
 }
 %end
 
@@ -81,18 +81,19 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
     %orig;
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     NSInteger tag = 0xFAB128;
-    FABLEGlassSurface *surface = (FABLEGlassSurface *)[self viewWithTag:tag];
+    UIView *dockView = (UIView *)self;
+    FABLEGlassSurface *surface = (FABLEGlassSurface *)[dockView viewWithTag:tag];
     BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
     if (enabled && [prefs boolForKey:@"LiquidGlassEnabled"] && [prefs boolForKey:@"HomeGlassWidgets"]) {
         if (!surface) {
-            surface = [[FABLEGlassSurface alloc] initWithFrame:self.bounds];
+            surface = [[FABLEGlassSurface alloc] initWithFrame:dockView.bounds];
             surface.tag = tag;
             surface.cornerRadius = 22.0;
             surface.tintColor = [UIColor colorWithWhite:1 alpha:0.16];
             surface.highlightOpacity = 0.30;
             surface.userInteractionEnabled = NO;
             surface.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-            [self insertSubview:surface atIndex:0];
+            [dockView insertSubview:surface atIndex:0];
         }
         [surface applyMaterial];
     } else if (surface) {
@@ -105,7 +106,10 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
 - (void)applicationDidFinishLaunching:(id)application {
     %orig;
     [[NSNotificationCenter defaultCenter] addObserverForName:@"com.fable.ios27.preferencesChanged" object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
-        for (UIWindow *window in UIApplication.sharedApplication.windows) FABLERefreshIconTree(window);
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (![scene isKindOfClass:UIWindowScene.class]) continue;
+            for (UIWindow *window in ((UIWindowScene *)scene).windows) FABLERefreshIconTree(window);
+        }
     }];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [[FABLEDIslandController shared] installIfNeeded];
