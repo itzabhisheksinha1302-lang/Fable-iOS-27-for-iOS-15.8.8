@@ -1,0 +1,98 @@
+#import "FABLEDIslandController.h"
+#import "FABLEGlassSurface.h"
+#import "FABLEPreferences.h"
+
+@interface FABLEDIslandController ()
+@property (nonatomic, strong) UIWindow *window;
+@property (nonatomic, strong) FABLEGlassSurface *pill;
+@property (nonatomic, strong) UILabel *titleLabel;
+@property (nonatomic, strong) UILabel *subtitleLabel;
+@property (nonatomic, strong) UIImageView *symbolView;
+@end
+
+@implementation FABLEDIslandController
++ (instancetype)shared {
+    static FABLEDIslandController *controller;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{ controller = [FABLEDIslandController new]; });
+    return controller;
+}
+- (void)installIfNeeded {
+    if (self.window || ![FABLEPreferences shared].enabled || ![FABLEPreferences shared].islandEnabled) return;
+    UIWindowScene *scene = nil;
+    for (UIScene *candidate in UIApplication.sharedApplication.connectedScenes) {
+        if ([candidate isKindOfClass:UIWindowScene.class]) { scene = (UIWindowScene *)candidate; break; }
+    }
+    if (!scene) return;
+    self.window = [[UIWindow alloc] initWithWindowScene:scene];
+    self.window.frame = scene.coordinateSpace.bounds;
+    self.window.windowLevel = UIWindowLevelStatusBar + 1;
+    self.window.backgroundColor = UIColor.clearColor;
+    self.window.rootViewController = [UIViewController new];
+    self.window.rootViewController.view.backgroundColor = UIColor.clearColor;
+    CGFloat width = MIN(126.0, self.window.bounds.size.width - 40.0);
+    self.pill = [[FABLEGlassSurface alloc] initWithFrame:CGRectMake((self.window.bounds.size.width-width)/2.0, 7.0, width, 30.0)];
+    self.pill.cornerRadius = 16.0;
+    self.pill.tintColor = [UIColor colorWithWhite:0.08 alpha:0.78];
+    self.pill.highlightOpacity = 0.10;
+    [self.pill applyMaterial];
+    [self.window.rootViewController.view addSubview:self.pill];
+    self.titleLabel = [UILabel new];
+    self.titleLabel.textColor = UIColor.whiteColor;
+    self.titleLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
+    self.titleLabel.alpha = 0;
+    [self.pill addSubview:self.titleLabel];
+    self.subtitleLabel = [UILabel new];
+    self.subtitleLabel.textColor = [UIColor colorWithWhite:1 alpha:0.72];
+    self.subtitleLabel.font = [UIFont systemFontOfSize:9 weight:UIFontWeightRegular];
+    self.subtitleLabel.alpha = 0;
+    [self.pill addSubview:self.subtitleLabel];
+    self.symbolView = [UIImageView new];
+    self.symbolView.tintColor = UIColor.whiteColor;
+    self.symbolView.contentMode = UIViewContentModeScaleAspectFit;
+    self.symbolView.alpha = 0;
+    [self.pill addSubview:self.symbolView];
+    self.window.hidden = NO;
+}
+- (void)layoutExpandedContent {
+    self.titleLabel.frame = CGRectMake(48, 9, self.pill.bounds.size.width-60, 17);
+    self.subtitleLabel.frame = CGRectMake(48, 28, self.pill.bounds.size.width-60, 14);
+    self.symbolView.frame = CGRectMake(14, 16, 25, 25);
+}
+- (void)showMusicTitle:(NSString *)title subtitle:(NSString *)subtitle {
+    [self installIfNeeded];
+    if (!self.pill) return;
+    CGFloat width = MIN(300.0, self.window.bounds.size.width - 28.0);
+    self.titleLabel.text = title;
+    self.subtitleLabel.text = subtitle;
+    self.symbolView.image = [UIImage systemImageNamed:@"music.note"];
+    [UIView animateWithDuration:0.38 delay:0 usingSpringWithDamping:0.78 initialSpringVelocity:0.4 options:UIViewAnimationOptionCurveEaseOut animations:^{
+        self.pill.frame = CGRectMake((self.window.bounds.size.width-width)/2.0, 5.0, width, 58.0);
+        self.pill.cornerRadius = 25.0;
+        [self.pill applyMaterial];
+        [self layoutExpandedContent];
+        self.titleLabel.alpha = 1;
+        self.subtitleLabel.alpha = 1;
+        self.symbolView.alpha = 1;
+    } completion:nil];
+}
+- (void)showStatus:(NSString *)status symbol:(NSString *)symbol duration:(NSTimeInterval)duration {
+    [self installIfNeeded];
+    if (!self.pill) return;
+    self.symbolView.image = [UIImage systemImageNamed:symbol];
+    [self showMusicTitle:status subtitle:@""];
+    if (duration > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(duration * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self dismiss]; });
+}
+- (void)dismiss {
+    if (!self.pill) return;
+    CGFloat width = MIN(126.0, self.window.bounds.size.width - 40.0);
+    [UIView animateWithDuration:0.28 delay:0 usingSpringWithDamping:0.82 initialSpringVelocity:0.3 options:UIViewAnimationOptionCurveEaseInOut animations:^{
+        self.pill.frame = CGRectMake((self.window.bounds.size.width-width)/2.0, 7.0, width, 30.0);
+        self.pill.cornerRadius = 16.0;
+        [self.pill applyMaterial];
+        self.titleLabel.alpha = 0;
+        self.subtitleLabel.alpha = 0;
+        self.symbolView.alpha = 0;
+    } completion:nil];
+}
+@end
