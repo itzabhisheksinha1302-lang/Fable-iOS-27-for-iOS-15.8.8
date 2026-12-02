@@ -23,21 +23,20 @@ The package should be generated under .theos/packages/.
 
 ## Planned modules
 
-- LockStudio: native-style Lock Screen entry point, live editor, adjustable clock, custom widgets
-- DepthEngine: wallpaper segmentation/layers and spatial effects
-- HomeStudio: icon appearance, labels, dock, widgets and App Library styling
-- ControlCentre: pages, control sizes/shapes and custom controls
-- DynamicIsland: compact/expanded activity presentation
-- SystemUI: alerts, notifications, keyboard and status bar styling
-- NativeApps: selected iOS 15 Apple app navigation and tab-bar styling
-- Intelligence: Siri-style orb interface with optional online Gemini API integration
+- Lock Screen Studio: draggable clock/date/widget preview, clock size/width/height/colour controls and saved layout preferences. Not yet connected to the real Lock Screen.
+- Home Screen Studio: icon-style selection, label/large-icon toggles, wallpaper dimming, dock/widget preview and saved preferences. Not yet applied to SpringBoard icons, dock or App Library.
+- Control Centre Studio: paged glass control preview and add-page interaction. Tiles are visual placeholders, not native controls or actions.
+- Dynamic Island: software capsule; tap displays available Now Playing metadata, torch state or charging state; long-press opens the customiser. No media transport buttons or timer/notification activity integration yet.
+- Native app UI: experimental UITabBar blur/tint and UIAlertController corner styling in selected Apple apps. Does not restyle every protected system permission sheet.
+- Intelligence: animated orb and Gemini generateContent request. User-provided API key is stored in Keychain; responses require internet access. No offline language model is bundled.
 
 ## Compatibility notes
 
 - iPhone 6s is a notchless 4.7-inch device. The Island must respect the existing status-bar layout and must not assume Dynamic Island hardware.
 - iOS 15 does not provide newer Lock Screen widget/editor or Live Activities APIs. FABLE needs custom compatible UI and carefully scoped SpringBoard integration.
-- Long-press the simulated Island to open the current FABLE customiser. It includes preview controls for clock width, height and colour, clock layout, icon appearance, wallpaper dimming and glass intensity. These values are currently saved as preferences; most are not yet connected to system-wide SpringBoard rendering.
-- The current Island controller is a visual starting point. It does not yet read Now Playing metadata, timer state, torch state, charging state or notification events.
+- Long-press the simulated Island to open FABLE Customise. From there, open Lock Screen Studio, Home Screen Studio, Control Centre Studio or Apple Intelligence & Siri.
+- Tap the simulated Island to display Now Playing metadata, torch-on status or charging status when available. This is an information display, not a full set of playback controls or Live Activities.
+- Preference values are saved, but the preview studios do not yet apply all their settings to native SpringBoard surfaces.
 - Glass panels use UIKit's actual UIBlurEffect backdrop material plus tint and edge highlights. This is genuine system blur, but it is not Apple's proprietary future iOS 27 material implementation. Blur must be used selectively because the iPhone 6s has limited memory and GPU resources.
 - Private SpringBoard APIs are version-sensitive. Every hook must be validated on the target iOS build before release.
 
