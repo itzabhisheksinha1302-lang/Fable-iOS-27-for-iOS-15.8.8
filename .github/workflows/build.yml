@@ -25,8 +25,21 @@ jobs:
           sudo apt-get install -y build-essential fakeroot rsync curl perl zip git libxml2
 
       - name: Install Theos and iOS toolchain
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          set -e
+          for attempt in 1 2 3; do
+            if bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Theos/SDK installation failed after 3 attempts."
+              exit 1
+            fi
+            echo "Theos/SDK installation failed; retrying in 15 seconds..."
+            sleep 15
+          done
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
 
       - name: Build rootless package
