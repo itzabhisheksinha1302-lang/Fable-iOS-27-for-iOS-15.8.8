@@ -170,7 +170,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     self.clockHue.value = [d objectForKey:@"ClockHue"] ? [d floatForKey:@"ClockHue"] : 0.58;
     self.wallpaperDim.value = [d objectForKey:@"WallpaperDim"] ? [d floatForKey:@"WallpaperDim"] : 0.18;
     self.glassTint.value = [d objectForKey:@"GlassIntensity"] ? [d floatForKey:@"GlassIntensity"] : 0.18;
-    self.iconStyle.selectedSegmentIndex = [d objectForKey:@"IconStyle"] ? [d integerForKey:@"IconStyle"] : 2;
+    self.iconStyle.selectedSegmentIndex = [d objectForKey:@"HomeIconStyle"] ? [d integerForKey:@"HomeIconStyle"] : ([d objectForKey:@"IconStyle"] ? [d integerForKey:@"IconStyle"] : 2);
     [self updatePreview];
 }
 - (void)updatePreview {
@@ -188,6 +188,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
 - (void)saveSettings {
     NSUserDefaults *d = [[NSUserDefaults alloc] initWithSuiteName:kFABLEPrefs];
     [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"IconStyle"];
+    [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"HomeIconStyle"];
     [d synchronize];
 }
 - (void)saveAndClose {
@@ -198,6 +199,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [d setFloat:self.wallpaperDim.value forKey:@"WallpaperDim"];
     [d setFloat:self.glassTint.value forKey:@"GlassIntensity"];
     [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"IconStyle"];
+    [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"HomeIconStyle"];
     [d setInteger:self.layoutStyle.selectedSegmentIndex forKey:@"ClockLayout"];
     [d synchronize];
     [self closePanel];
