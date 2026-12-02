@@ -47,7 +47,9 @@
    } else {
     UIButton *tap=[UIButton buttonWithType:UIButtonTypeCustom]; tap.frame=tile.bounds; tap.tag=idx; tap.backgroundColor=UIColor.clearColor; [tap addTarget:self action:@selector(togglePreviewTile:) forControlEvents:UIControlEventTouchUpInside]; [tile addSubview:tap];
    }
-   NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"]; BOOL active=[prefs boolForKey:[NSString stringWithFormat:@"ControlTile_%d",idx]]; if(active){tile.tintColor=[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28];[tile applyMaterial];iv.tintColor=UIColor.systemBlueColor;}
+   BOOL active=NO;
+   if (idx==4) { AVCaptureDevice *torch=[AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo]; active=torch.hasTorch && torch.torchActive; }
+   if(active){tile.tintColor=[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28];[tile applyMaterial];iv.tintColor=UIColor.systemBlueColor;}
   }
  }
  for(NSInteger page=2;page<savedPageCount;page++){UIView *extra=[[UIView alloc]initWithFrame:CGRectMake(page*(w-24),0,w-24,h-128)];[self.pages addSubview:extra];[self configureCustomPage:extra pageIndex:page];}
@@ -244,6 +246,7 @@
     if (index == 4) {
         AVCaptureDevice *device = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
         if (!device.hasTorch) return;
+        active=!device.torchActive;
         NSError *torchError = nil;
         if ([device lockForConfiguration:&torchError]) {
             device.torchMode = active ? AVCaptureTorchModeOn : AVCaptureTorchModeOff;

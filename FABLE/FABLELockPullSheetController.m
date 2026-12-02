@@ -17,6 +17,11 @@ static char kFABLEPullSheetControllerKey;
 
 @implementation FABLELockPullSheetController
 - (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
+- (void)preferencesChanged {
+    NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    BOOL enabled=(![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"]) && (![prefs objectForKey:@"LockPullSheetEnabled"] || [prefs boolForKey:@"LockPullSheetEnabled"]);
+    if (!enabled && self.isOpen) [self setOpen:NO];
+}
 
 + (instancetype)shared {
     static FABLELockPullSheetController *controller;
@@ -30,6 +35,7 @@ static char kFABLEPullSheetControllerKey;
     FABLELockPullSheetController *existing=objc_getAssociatedObject(window,&kFABLEPullSheetControllerKey);
     if (existing) return;
     self.window=window;
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(preferencesChanged) name:@"com.fable.ios27.preferencesChanged" object:nil];
     CGFloat width=MIN(window.bounds.size.width-16.0,420.0);
     CGFloat height=252.0;
     self.sheet=[[FABLEGlassSurface alloc] initWithFrame:CGRectMake((window.bounds.size.width-width)/2.0,window.bounds.size.height+18.0,width,height)];
