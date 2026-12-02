@@ -4,7 +4,7 @@ A rootless jailbreak tweak project aiming to recreate selected iOS 27-style syst
 
 ## Current status
 
-The source now contains reusable UIKit blur materials; a main customiser; Lock Screen and Home Screen preview studios; a paged Control Centre preview; a Siri-style orb with a Gemini network client and Keychain key storage; a compact software-island UI; and experimental tab-bar/alert styling hooks for selected Apple apps. This is still an early development source package: it has not been compiled or tested on an iPhone 6s, and no tested Debian package has been released.
+The source now contains reusable UIKit blur materials; a main customiser; Lock Screen and Home Screen preview studios; a paged Control Centre preview; a Siri-style orb with a Gemini network client and Keychain key storage; a compact software-island UI; and experimental tab-bar/alert styling hooks for selected Apple apps. This is still an early development source package: it has not yet been compiled successfully in CI or tested on an iPhone 6s, and no tested Debian package has been released.
 
 ## Build environment
 
@@ -19,13 +19,13 @@ Build with:
 
     make package
 
-The package should be generated under .theos/packages/.
+The package should be generated under `packages/`. A GitHub Actions workflow also builds the rootless package on pushes to `main` and stores the `.deb` as a short-lived workflow artifact when the build succeeds.
 
 ## Planned modules
 
 - Lock Screen Studio: draggable clock/date/widget preview, clock size/width/height/colour controls and saved layout preferences. Not yet connected to the real Lock Screen.
 - Home Screen Studio: icon-style selection, label/large-icon toggles, wallpaper dimming, dock/widget preview and saved preferences. Not yet applied to SpringBoard icons, dock or App Library.
-- Control Centre Studio: paged glass control preview and add-page interaction. Tiles are visual placeholders, not native controls or actions.
+- Control Centre Studio: paged glass control preview, add-page interaction and tappable preview tiles with saved visual on/off states. These do not toggle the iPhone hardware radios or system settings.
 - Dynamic Island: software capsule; tap displays available Now Playing metadata, torch state or charging state; long-press opens the customiser. No media transport buttons or timer/notification activity integration yet.
 - Native app UI: experimental UITabBar blur/tint and UIAlertController corner styling in selected Apple apps. Does not restyle every protected system permission sheet.
 - Intelligence: animated orb and Gemini generateContent request. User-provided API key is stored in Keychain; responses require internet access. The current request targets Gemini 3.8 Flash. No offline language model is bundled.
