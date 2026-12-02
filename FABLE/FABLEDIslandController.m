@@ -27,20 +27,19 @@
 
 @implementation FABLEDIslandController
 - (void)showCurrentMedia {
-    AVCaptureDevice *camera = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
-    if (camera.hasTorch && camera.torchActive) {
-        [self showStatus:@"Torch is on" symbol:@"flashlight.on.fill" duration:4.0];
-        return;
-    }
-    UIDevice.currentDevice.batteryMonitoringEnabled = YES;
-    if (UIDevice.currentDevice.batteryState == UIDeviceBatteryStateCharging || UIDevice.currentDevice.batteryState == UIDeviceBatteryStateFull) {
-        [self showStatus:@"Charging" symbol:@"battery.100percent.bolt" duration:3.0];
-        return;
-    }
     NSDictionary *info = MPNowPlayingInfoCenter.defaultCenter.nowPlayingInfo;
-    NSString *title = info[MPMediaItemPropertyTitle] ?: @"Nothing Playing";
-    NSString *artist = info[MPMediaItemPropertyArtist] ?: @"No active media session";
-    [self showMusicTitle:title subtitle:artist];
+    NSString *title = info[MPMediaItemPropertyTitle];
+    NSString *artist = info[MPMediaItemPropertyArtist];
+    if (title.length) { [self showMusicTitle:title subtitle:artist ?: @"Now Playing"]; return; }
+    AVCaptureDevice *camera = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
+    if (camera.hasTorch && camera.torchActive) { [self showStatus:@"Torch is on" symbol:@"flashlight.on.fill" duration:4.0]; return; }
+    UIDevice.currentDevice.batteryMonitoringEnabled = YES;
+    if (UIDevice.currentDevice.batteryState == UIDeviceBatteryStateCharging || UIDevice.currentDevice.batteryState == UIDeviceBatteryStateFull) { [self showStatus:@"Charging" symbol:@"battery.100percent.bolt" duration:3.0]; return; }
+    [self showStatus:@"FABLE" symbol:@"sparkles" duration:2.5];
+}
+- (void)mediaPlaybackDidChange:(NSNotification *)notification {
+    MPMusicPlayerController *player = (MPMusicPlayerController *)notification.object;
+    if (player.playbackState == MPMusicPlaybackStatePlaying) [self showCurrentMedia]; else [self dismiss];
 }
 - (void)openCustomizer:(UILongPressGestureRecognizer *)gesture {
     if (gesture.state == UIGestureRecognizerStateBegan) [[FABLECustomizerController shared] presentFromWindow:self.window];
@@ -92,6 +91,10 @@
     self.symbolView.alpha = 0;
     [self.pill addSubview:self.symbolView];
     ((FABLEPassthroughWindow *)self.window).interactiveView = self.pill;
+    MPMusicPlayerController *player = [MPMusicPlayerController systemMusicPlayer];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(mediaPlaybackDidChange:) name:MPMusicPlayerControllerPlaybackStateDidChangeNotification object:player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(mediaPlaybackDidChange:) name:MPMusicPlayerControllerNowPlayingItemDidChangeNotification object:player];
+    [player beginGeneratingPlaybackNotifications];
     self.window.hidden = NO;
 }
 - (void)layoutExpandedContent {
