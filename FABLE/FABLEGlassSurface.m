@@ -35,6 +35,10 @@
     self.layer.cornerRadius = self.cornerRadius;
     self.blurView.layer.cornerRadius = self.cornerRadius;
     self.highlightView.layer.cornerRadius = self.cornerRadius;
-    self.highlightView.backgroundColor = [self.tintColor colorWithAlphaComponent:self.highlightOpacity];
+    CGFloat red=1, green=1, blue=1, alpha=1, white=1;
+    if (![self.tintColor getRed:&red green:&green blue:&blue alpha:&alpha]) {
+        [self.tintColor getWhite:&white alpha:&alpha]; red=green=blue=white;
+    }
+    self.highlightView.backgroundColor = [UIColor colorWithRed:red green:green blue:blue alpha:alpha*self.highlightOpacity];
 }
 @end
