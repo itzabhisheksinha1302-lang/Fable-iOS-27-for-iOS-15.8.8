@@ -29,6 +29,7 @@
 @property (nonatomic, strong) UIButton *nextButton;
 @property (nonatomic, strong) NSTimer *countdownTimer;
 @property (nonatomic, strong) NSDate *countdownEndDate;
+@property (nonatomic) BOOL countdownUIActive;
 @property (nonatomic, copy) dispatch_block_t dismissBlock;
 @end
 
@@ -58,12 +59,13 @@
     [self installIfNeeded];
     [self.countdownTimer invalidate];
     self.countdownEndDate = [NSDate dateWithTimeIntervalSinceNow:MAX(1, MIN(seconds, 86400))];
+    self.countdownUIActive = NO;
     [[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"] setObject:self.countdownEndDate forKey:@"FABLECountdownEndDate"];
     [self updateCountdownDisplay];
     self.countdownTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 target:self selector:@selector(updateCountdownDisplay) userInfo:nil repeats:YES];
 }
 - (void)cancelCountdown {
-    [self.countdownTimer invalidate]; self.countdownTimer = nil; self.countdownEndDate = nil;
+    [self.countdownTimer invalidate]; self.countdownTimer = nil; self.countdownEndDate = nil; self.countdownUIActive = NO;
     [[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"] removeObjectForKey:@"FABLECountdownEndDate"];
     [self dismiss];
 }
@@ -71,14 +73,14 @@
     if (!self.countdownEndDate) return;
     NSInteger remaining = MAX(0, (NSInteger)ceil([self.countdownEndDate timeIntervalSinceNow]));
     if (remaining <= 0) {
-        [self.countdownTimer invalidate]; self.countdownTimer = nil; self.countdownEndDate = nil;
+        [self.countdownTimer invalidate]; self.countdownTimer = nil; self.countdownEndDate = nil; self.countdownUIActive = NO;
         [[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"] removeObjectForKey:@"FABLECountdownEndDate"];
         [self showStatus:@"Timer finished" symbol:@"timer" duration:5.0];
         return;
     }
     NSString *text = [NSString stringWithFormat:@"Timer %02ld:%02ld", (long)(remaining/60), (long)(remaining%60)];
-    if (self.pill.bounds.size.height < 50) [self showStatus:text symbol:@"timer" duration:0];
-    else self.titleLabel.text = text;
+    if (!self.countdownUIActive) { self.countdownUIActive = YES; [self showStatus:text symbol:@"timer" duration:0]; }
+    else { self.titleLabel.text = text; self.subtitleLabel.text = @"Countdown"; self.symbolView.image = [UIImage systemImageNamed:@"timer"]; self.symbolView.layer.cornerRadius = 0; self.symbolView.clipsToBounds = NO; }
 }
 - (void)skipPrevious { [[MPMusicPlayerController systemMusicPlayer] skipToPreviousItem]; }
 - (void)skipNext { [[MPMusicPlayerController systemMusicPlayer] skipToNextItem]; }
@@ -218,6 +220,8 @@
     self.symbolView.image = [UIImage systemImageNamed:symbol];
     [self showMusicTitle:status subtitle:@""];
     self.symbolView.image = [UIImage systemImageNamed:symbol];
+    self.symbolView.layer.cornerRadius = 0;
+    self.symbolView.clipsToBounds = NO;
     if (duration > 0) {
         if (self.dismissBlock) dispatch_block_cancel(self.dismissBlock);
         __weak typeof(self) weakSelf = self;
