@@ -10,10 +10,13 @@ static char kFABLEPullSheetControllerKey;
 @property(nonatomic,strong) UIView *grabber;
 @property(nonatomic,strong) UILabel *titleLabel;
 @property(nonatomic,strong) UILabel *subtitleLabel;
+@property(nonatomic,strong) UILabel *batteryDetailLabel;
+@property(nonatomic,strong) UIImageView *batterySymbolView;
 @property(nonatomic,assign) BOOL isOpen;
 @end
 
 @implementation FABLELockPullSheetController
+- (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
 
 + (instancetype)shared {
     static FABLELockPullSheetController *controller;
@@ -94,7 +97,17 @@ static char kFABLEPullSheetControllerKey;
         detail.textColor=UIColor.secondaryLabelColor;
         detail.numberOfLines=2;
         [tile addSubview:detail];
+        UIButton *action=[UIButton buttonWithType:UIButtonTypeCustom];
+        action.frame=tile.bounds;
+        action.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;
+        action.backgroundColor=UIColor.clearColor;
+        action.tag=i;
+        [action addTarget:self action:@selector(handleQuickCard:) forControlEvents:UIControlEventTouchUpInside];
+        [tile addSubview:action];
+        if (i==2) { self.batteryDetailLabel=detail; self.batterySymbolView=symbol; }
     }
+
+    [self updateBatteryCard];
 
     UILabel *footer=[[UILabel alloc] initWithFrame:CGRectMake(22.0,214.0,width-44.0,20.0)];
     footer.text=@"Swipe down to close";
@@ -110,6 +123,34 @@ static char kFABLEPullSheetControllerKey;
     objc_setAssociatedObject(window,&kFABLEPullSheetControllerKey,self,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
+- (void)updateBatteryCard {
+    UIDevice *device=UIDevice.currentDevice;
+    device.batteryMonitoringEnabled=YES;
+    if (!self.batteryDetailLabel) return;
+    float level=device.batteryLevel;
+    if (level < 0.0) {
+        self.batteryDetailLabel.text=@"Level unavailable";
+        self.batterySymbolView.image=[UIImage systemImageNamed:@"battery.0percent"];
+        return;
+    }
+    NSInteger percent=(NSInteger)roundf(level*100.0f);
+    self.batteryDetailLabel.text=[NSString stringWithFormat:@"%ld%%%@",(long)percent,(device.batteryState==UIDeviceBatteryStateCharging?@" · Charging":@"")];
+    NSString *symbol=percent>=90?@"battery.100percent":(percent>=60?@"battery.75percent":(percent>=35?@"battery.50percent":(percent>=15?@"battery.25percent":@"battery.0percent")));
+    if (device.batteryState==UIDeviceBatteryStateCharging) symbol=[symbol stringByAppendingString:@".bolt"];
+    self.batterySymbolView.image=[UIImage systemImageNamed:symbol];
+}
+- (void)handleQuickCard:(UIButton *)sender {
+    if (sender.tag==2) { [self updateBatteryCard]; return; }
+    NSURL *url=[NSURL URLWithString:(sender.tag==0?@"weather://":@"calshow://")];
+    if (url) [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+}
+- (BOOL)claimsBottomGestureAtPoint:(CGPoint)point inWindow:(UIWindow *)window {
+    if (!window || self.window!=window || !self.sheet) return NO;
+    NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    if (([prefs objectForKey:@"Enabled"] && ![prefs boolForKey:@"Enabled"]) || ([prefs objectForKey:@"LockPullSheetEnabled"] && ![prefs boolForKey:@"LockPullSheetEnabled"])) return NO;
+    if (self.isOpen) return CGRectContainsPoint(self.sheet.frame,point);
+    return point.y>=window.bounds.size.height-42.0;
+}
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
     if (!self.window) return NO;
     NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];

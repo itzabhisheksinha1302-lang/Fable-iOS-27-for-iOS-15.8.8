@@ -54,6 +54,7 @@ static NSInteger const kFABLECCGlassTag = 0xFAB131;
 }
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
     CGPoint point=[touch locationInView:self.window];
+    if ([[FABLELockPullSheetController shared] claimsBottomGestureAtPoint:point inWindow:self.window]) return NO;
     return point.y >= self.window.bounds.size.height-44.0;
 }
 - (void)handlePan:(UIPanGestureRecognizer *)gesture {
