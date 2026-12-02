@@ -108,6 +108,7 @@
     if (!self.pill) return;
     self.symbolView.image = [UIImage systemImageNamed:symbol];
     [self showMusicTitle:status subtitle:@""];
+    self.symbolView.image = [UIImage systemImageNamed:symbol];
     if (duration > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(duration * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self dismiss]; });
 }
 - (void)dismiss {
