@@ -25,7 +25,7 @@
 }
 @end
 
-@interface FABLELockStudioController ()
+@interface FABLELockStudioController () <UIGestureRecognizerDelegate>
 @property(nonatomic,strong) FABLEGlassSurface *card;
 @property(nonatomic,strong) UIView *wallpaper;
 @property(nonatomic,strong) FABLEDraggablePreviewItem *clock;
@@ -59,8 +59,10 @@
     self.widget=[[FABLEDraggablePreviewItem alloc] initWithFrame:CGRectMake(24,154,w-84,34)]; self.widget.text=@"＋  Weather     Calendar     Battery"; self.widget.textAlignment=NSTextAlignmentCenter; self.widget.font=[UIFont systemFontOfSize:10 weight:UIFontWeightSemibold]; self.widget.textColor=UIColor.whiteColor; self.widget.backgroundColor=[UIColor colorWithWhite:1 alpha:0.15]; self.widget.layer.cornerRadius=14; self.widget.clipsToBounds=YES; [self.wallpaper addSubview:self.widget];
     self.notificationStack=[[FABLEGlassSurface alloc] initWithFrame:CGRectMake(18,196,w-72,78)]; self.notificationStack.cornerRadius=17; self.notificationStack.tintColor=[UIColor colorWithWhite:1 alpha:0.18]; self.notificationStack.highlightOpacity=0.12; [self.notificationStack applyMaterial]; [self.wallpaper addSubview:self.notificationStack];
     UIPanGestureRecognizer *notificationPan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragNotificationStack:)];
+    notificationPan.delegate=self;
     [self.notificationStack addGestureRecognizer:notificationPan];
     UIPinchGestureRecognizer *notificationPinch=[[UIPinchGestureRecognizer alloc]initWithTarget:self action:@selector(resizeNotificationStack:)];
+    notificationPinch.delegate=self;
     [self.notificationStack addGestureRecognizer:notificationPinch];
     NSArray *noticeTitles=@[@"Messages",@"Calendar",@"FABLE Preview"];
     NSArray *noticeBodies=@[@"A new message notification",@"Your next event is coming up",@"Liquid Glass notification stack"];
@@ -116,6 +118,10 @@
         app.frame=CGRectMake(4,1,row.bounds.size.width-8,MAX(9,rowHeight*0.42));
         body.frame=CGRectMake(4,rowHeight*0.43,row.bounds.size.width-8,MAX(9,rowHeight*0.48));
     }
+}
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer {
+    BOOL stackGesture=(gestureRecognizer.view==self.notificationStack && (otherGestureRecognizer.view==self.notificationStack));
+    return stackGesture && (([gestureRecognizer isKindOfClass:UIPanGestureRecognizer.class] && [otherGestureRecognizer isKindOfClass:UIPinchGestureRecognizer.class]) || ([gestureRecognizer isKindOfClass:UIPinchGestureRecognizer.class] && [otherGestureRecognizer isKindOfClass:UIPanGestureRecognizer.class]));
 }
 - (void)dragNotificationStack:(UIPanGestureRecognizer *)gesture {
     CGPoint delta=[gesture translationInView:self.wallpaper];
