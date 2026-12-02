@@ -60,11 +60,13 @@
     self.notificationStack=[[FABLEGlassSurface alloc] initWithFrame:CGRectMake(18,196,w-72,78)]; self.notificationStack.cornerRadius=17; self.notificationStack.tintColor=[UIColor colorWithWhite:1 alpha:0.18]; self.notificationStack.highlightOpacity=0.12; [self.notificationStack applyMaterial]; [self.wallpaper addSubview:self.notificationStack];
     UIPanGestureRecognizer *notificationPan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragNotificationStack:)];
     [self.notificationStack addGestureRecognizer:notificationPan];
+    UIPinchGestureRecognizer *notificationPinch=[[UIPinchGestureRecognizer alloc]initWithTarget:self action:@selector(resizeNotificationStack:)];
+    [self.notificationStack addGestureRecognizer:notificationPinch];
     NSArray *noticeTitles=@[@"Messages",@"Calendar",@"FABLE Preview"];
     NSArray *noticeBodies=@[@"A new message notification",@"Your next event is coming up",@"Liquid Glass notification stack"];
-    for (NSInteger i=0;i<3;i++) { UIView *row=[[UIView alloc] initWithFrame:CGRectMake(8,i*25+2,self.notificationStack.bounds.size.width-16,23)]; UILabel *app=[[UILabel alloc] initWithFrame:CGRectMake(4,1,90,11)]; app.text=noticeTitles[i]; app.font=[UIFont systemFontOfSize:8 weight:UIFontWeightBold]; app.textColor=UIColor.labelColor; [row addSubview:app]; UILabel *body=[[UILabel alloc] initWithFrame:CGRectMake(4,11,row.bounds.size.width-8,11)]; body.text=noticeBodies[i]; body.font=[UIFont systemFontOfSize:8]; body.textColor=UIColor.secondaryLabelColor; [row addSubview:body]; [self.notificationStack addSubview:row]; }
+    for (NSInteger i=0;i<3;i++) { UIView *row=[[UIView alloc] initWithFrame:CGRectMake(8,i*25+2,self.notificationStack.bounds.size.width-16,23)]; row.tag=600+i; UILabel *app=[[UILabel alloc] initWithFrame:CGRectMake(4,1,90,11)]; app.tag=1; app.text=noticeTitles[i]; app.font=[UIFont systemFontOfSize:8 weight:UIFontWeightBold]; app.textColor=UIColor.labelColor; [row addSubview:app]; UILabel *body=[[UILabel alloc] initWithFrame:CGRectMake(4,11,row.bounds.size.width-8,11)]; body.tag=2; body.text=noticeBodies[i]; body.font=[UIFont systemFontOfSize:8]; body.textColor=UIColor.secondaryLabelColor; [row addSubview:body]; [self.notificationStack addSubview:row]; }
     CGFloat y=354;
-    UILabel *hint=[[UILabel alloc] initWithFrame:CGRectMake(18,y,w-36,18)]; hint.text=@"Drag the clock, date and widget preview to reposition."; hint.font=[UIFont systemFontOfSize:10]; hint.textColor=UIColor.secondaryLabelColor; [self.card addSubview:hint]; y+=26;
+    UILabel *hint=[[UILabel alloc] initWithFrame:CGRectMake(18,y,w-36,18)]; hint.text=@"Drag clock, date and widgets. Pinch the notification stack to resize."; hint.font=[UIFont systemFontOfSize:10]; hint.textColor=UIColor.secondaryLabelColor; [self.card addSubview:hint]; y+=26;
     self.sizeSlider=[self slider:@"Clock size" min:48 max:92 val:76 y:y width:w]; y+=40;
     self.widthSlider=[self slider:@"Clock width" min:0.65 max:1.35 val:1 y:y width:w]; y+=46;
     self.heightSlider=[self slider:@"Clock height" min:0.65 max:1.35 val:1 y:y width:w]; y+=46;
@@ -91,6 +93,8 @@
     if (notificationFrame.length) {
         CGRect saved=CGRectFromString(notificationFrame);
         if (!CGRectIsEmpty(saved) && !CGRectIsNull(saved)) {
+            saved.size.width=MIN(self.wallpaper.bounds.size.width-12,MAX(132,saved.size.width));
+            saved.size.height=MIN(self.wallpaper.bounds.size.height-12,MAX(58,saved.size.height));
             saved.origin.x=MIN(self.wallpaper.bounds.size.width-saved.size.width,MAX(0,saved.origin.x));
             saved.origin.y=MIN(self.wallpaper.bounds.size.height-saved.size.height,MAX(0,saved.origin.y));
             self.notificationStack.frame=saved;
@@ -105,6 +109,28 @@
     center.y=MIN(self.wallpaper.bounds.size.height-self.notificationStack.bounds.size.height/2,MAX(self.notificationStack.bounds.size.height/2,center.y+delta.y));
     self.notificationStack.center=center;
     [gesture setTranslation:CGPointZero inView:self.wallpaper];
+}
+- (void)resizeNotificationStack:(UIPinchGestureRecognizer *)gesture {
+    if (gesture.state!=UIGestureRecognizerStateBegan && gesture.state!=UIGestureRecognizerStateChanged) return;
+    CGSize old=self.notificationStack.bounds.size;
+    CGFloat width=MIN(self.wallpaper.bounds.size.width-12,MAX(132,old.width*gesture.scale));
+    CGFloat height=MIN(self.wallpaper.bounds.size.height-12,MAX(58,old.height*gesture.scale));
+    CGPoint center=self.notificationStack.center;
+    self.notificationStack.bounds=CGRectMake(0,0,width,height);
+    center.x=MIN(self.wallpaper.bounds.size.width-width/2,MAX(width/2,center.x));
+    center.y=MIN(self.wallpaper.bounds.size.height-height/2,MAX(height/2,center.y));
+    self.notificationStack.center=center;
+    CGFloat rowHeight=(height-4)/3.0;
+    for(NSInteger i=0;i<3;i++){
+        UIView *row=[self.notificationStack viewWithTag:600+i];
+        if(!row) continue;
+        row.frame=CGRectMake(8,2+i*rowHeight,width-16,rowHeight);
+        UILabel *app=(UILabel *)[row viewWithTag:1];
+        UILabel *body=(UILabel *)[row viewWithTag:2];
+        app.frame=CGRectMake(4,1,row.bounds.size.width-8,MAX(9,rowHeight*0.42));
+        body.frame=CGRectMake(4,rowHeight*0.43,row.bounds.size.width-8,MAX(9,rowHeight*0.48));
+    }
+    gesture.scale=1.0;
 }
 - (void)updatePreview {
     self.clock.font=[UIFont systemFontOfSize:self.sizeSlider.value weight:self.style.selectedSegmentIndex==2?UIFontWeightSemibold:UIFontWeightLight];
