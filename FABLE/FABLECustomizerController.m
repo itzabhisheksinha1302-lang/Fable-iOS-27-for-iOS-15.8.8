@@ -43,7 +43,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
 }
 - (void)loadView {
     self.view = [[UIView alloc] initWithFrame:UIScreen.mainScreen.bounds];
-    self.view.backgroundColor = [UIColor colorWithWhite:0 alpha:0.24];
+    self.view.backgroundColor = [UIColor colorWithWhite:0 alpha:0.42];
     UIBlurEffect *backdrop = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterialDark];
     UIVisualEffectView *blur = [[UIVisualEffectView alloc] initWithEffect:backdrop];
     blur.frame = self.view.bounds;
@@ -53,16 +53,16 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     CGFloat width = MIN(350.0, self.view.bounds.size.width - 28.0);
     CGFloat height = MIN(570.0, self.view.bounds.size.height - 44.0);
     self.panel = [[FABLEGlassSurface alloc] initWithFrame:CGRectMake((self.view.bounds.size.width-width)/2.0, (self.view.bounds.size.height-height)/2.0, width, height)];
-    self.panel.cornerRadius = 30;
-    self.panel.tintColor = [UIColor colorWithWhite:0.92 alpha:0.24];
-    self.panel.highlightOpacity = 0.18;
+    self.panel.cornerRadius = 26;
+    self.panel.tintColor = [UIColor colorWithWhite:0.055 alpha:0.88];
+    self.panel.highlightOpacity = 0.12;
     [self.panel applyMaterial];
     [self.view addSubview:self.panel];
 
     UILabel *heading = [[UILabel alloc] initWithFrame:CGRectMake(22, 18, width-76, 28)];
     heading.text = @"FABLE Customise";
     heading.textColor = UIColor.labelColor;
-    heading.font = [UIFont systemFontOfSize:21 weight:UIFontWeightBold];
+    heading.font = [UIFont systemFontOfSize:20 weight:UIFontWeightSemibold];
     [self.panel addSubview:heading];
 
     UIButton *close = [UIButton buttonWithType:UIButtonTypeSystem];
