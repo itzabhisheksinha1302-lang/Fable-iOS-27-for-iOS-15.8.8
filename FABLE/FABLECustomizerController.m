@@ -179,9 +179,9 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
 }
 - (void)loadSavedValues {
     NSUserDefaults *d = [[NSUserDefaults alloc] initWithSuiteName:kFABLEPrefs];
-    self.clockWidth.value = [d objectForKey:@"ClockWidth"] ? [d floatForKey:@"ClockWidth"] : 1;
-    self.clockHeight.value = [d objectForKey:@"ClockHeight"] ? [d floatForKey:@"ClockHeight"] : 1;
-    self.clockHue.value = [d objectForKey:@"ClockHue"] ? [d floatForKey:@"ClockHue"] : 0.58;
+    self.clockWidth.value = [d objectForKey:@"ClockWidth"] ? [d floatForKey:@"ClockWidth"] : ([d objectForKey:@"LockClockWidth"] ? [d floatForKey:@"LockClockWidth"] : 1);
+    self.clockHeight.value = [d objectForKey:@"ClockHeight"] ? [d floatForKey:@"ClockHeight"] : ([d objectForKey:@"LockClockHeight"] ? [d floatForKey:@"LockClockHeight"] : 1);
+    self.clockHue.value = [d objectForKey:@"ClockHue"] ? [d floatForKey:@"ClockHue"] : ([d objectForKey:@"LockClockHue"] ? [d floatForKey:@"LockClockHue"] : 0.58);
     self.wallpaperDim.value = [d objectForKey:@"WallpaperDim"] ? [d floatForKey:@"WallpaperDim"] : 0.18;
     self.glassTint.value = [d objectForKey:@"GlassIntensity"] ? [d floatForKey:@"GlassIntensity"] : 0.18;
     self.iconStyle.selectedSegmentIndex = [d objectForKey:@"HomeIconStyle"] ? [d integerForKey:@"HomeIconStyle"] : ([d objectForKey:@"IconStyle"] ? [d integerForKey:@"IconStyle"] : 2);
@@ -214,6 +214,9 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [d setFloat:self.clockWidth.value forKey:@"ClockWidth"];
     [d setFloat:self.clockHeight.value forKey:@"ClockHeight"];
     [d setFloat:self.clockHue.value forKey:@"ClockHue"];
+    [d setFloat:self.clockWidth.value forKey:@"LockClockWidth"];
+    [d setFloat:self.clockHeight.value forKey:@"LockClockHeight"];
+    [d setFloat:self.clockHue.value forKey:@"LockClockHue"];
     [d setFloat:self.wallpaperDim.value forKey:@"WallpaperDim"];
     [d setFloat:self.glassTint.value forKey:@"GlassIntensity"];
     [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"IconStyle"];
