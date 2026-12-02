@@ -15,7 +15,8 @@ static UIView *FABLEFindIconImageView(UIView *view) {
 }
 
 static void FABLERefreshIconTree(UIView *root) {
-    if ([NSStringFromClass(root.class) isEqualToString:@"SBIconView"]) [root setNeedsLayout];
+    NSString *className = NSStringFromClass(root.class);
+    if ([className isEqualToString:@"SBIconView"] || [className isEqualToString:@"SBWallpaperEffectView"]) [root setNeedsLayout];
     for (UIView *child in root.subviews) FABLERefreshIconTree(child);
 }
 
