@@ -1,6 +1,6 @@
 # FABLE feature implementation map
 
-This file distinguishes reusable UI modules from system integrations. A module existing in source does not mean the matching iOS feature is already hooked into SpringBoard.
+This file distinguishes reusable UI modules from system integrations. A module existing in source does not mean the matching iOS feature is already hooked into SpringBoard. The icon, label and dock hooks are now connected to SpringBoard, but remain unverified on the target iPhone 6s.
 
 | Feature | Source status | System integration status |
 |---|---|---|
@@ -10,10 +10,10 @@ This file distinguishes reusable UI modules from system integrations. A module e
 | Control Centre Studio | Paged glass control layout and add-page UI | Not yet hooked into Control Centre; tiles are visual placeholders |
 | Gemini interface | Siri-style orb, prompt and online Gemini request | Opens from customiser; requires user's own API key and internet |
 | Gemini key storage | iOS Keychain helper | Implemented |
-| Dynamic Island | Compact software capsule and expandable presentation | Not connected to Now Playing, torch, timer, charging or notifications |
+| Dynamic Island | Compact software capsule; listens for system music playback and Now Playing changes; tap displays media metadata, torch state or charging state | SpringBoard overlay with touch passthrough; no timer/notification Live Activities or playback transport controls |
 | Native app tab bars | UITabBar appearance hook for selected Apple apps | Experimental; must be tested per app |
 | App alert appearance | UIAlertController corner/border styling | Does not restyle every protected system permission prompt |
-| Home Screen icons, widgets, dock, App Library | Not implemented | Not implemented |
+| Home Screen icon styling | Glass icon overlay, tint mode, large-icon scaling and hide-label preference | SpringBoard hooks on SBIconView, SBIconLabelView; preference refresh notification; experimental and needs device testing |\n| Home Screen dock | UIKit glass material dock surface | SBDockView hook; experimental and needs device testing |\n| Home Screen widgets and App Library | Preview toggles only | Not implemented |
 | Real Lock Screen notifications/widgets/depth | Not implemented | Not implemented |
 | Custom control actions and resizable Control Centre tiles | Not implemented | Not implemented |
 | iPhone X gesture navigation and keyboard replacement | Not implemented | Not implemented |
