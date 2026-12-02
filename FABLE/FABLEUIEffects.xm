@@ -108,7 +108,7 @@ static void FABLERestoreAlertAppearance(UIView *view) {
     NSDictionary *original=objc_getAssociatedObject(view,&kFABLEOriginalAlertAppearanceKey);
     if (!original) return;
     view.layer.cornerRadius=[original[@"cornerRadius"] doubleValue];
-    if (@available(iOS 13.0, *)) view.layer.cornerCurve=(NSInteger)[original[@"cornerCurve"] integerValue];
+    if (@available(iOS 13.0, *)) view.layer.cornerCurve=original[@"cornerCurve"]==NSNull.null? kCACornerCurveCircular : original[@"cornerCurve"];
     view.layer.borderWidth=[original[@"borderWidth"] doubleValue];
     id border=original[@"borderColor"];
     view.layer.borderColor=border==NSNull.null?nil:[border CGColor];
@@ -125,11 +125,11 @@ static void FABLERestoreAlertAppearance(UIView *view) {
     BOOL appAlertsEnabled=(![prefs objectForKey:@"AppAlertGlassEnabled"] || [prefs boolForKey:@"AppAlertGlassEnabled"]);
     if (!enabled || !glassEnabled || !appAlertsEnabled) { FABLERestoreAlertAppearance(self.view); return; }
     if (!objc_getAssociatedObject(self.view,&kFABLEOriginalAlertAppearanceKey)) {
-        NSInteger curve=0;
-        if (@available(iOS 13.0, *)) curve=(NSInteger)self.view.layer.cornerCurve;
+        id curve=(id)kCACornerCurveCircular;
+        if (@available(iOS 13.0, *)) curve=self.view.layer.cornerCurve ?: (id)kCACornerCurveCircular;
         NSDictionary *original=@{
             @"cornerRadius":@(self.view.layer.cornerRadius),
-            @"cornerCurve":@(curve),
+            @"cornerCurve":curve,
             @"borderWidth":@(self.view.layer.borderWidth),
             @"borderColor":self.view.layer.borderColor?[UIColor colorWithCGColor:self.view.layer.borderColor]:(id)NSNull.null,
             @"clipsToBounds":@(self.view.clipsToBounds)
