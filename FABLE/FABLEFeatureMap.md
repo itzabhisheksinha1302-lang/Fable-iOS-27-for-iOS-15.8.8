@@ -13,6 +13,7 @@ This map distinguishes reusable UI modules from verified system integrations. A 
 | Gemini key storage | iOS Keychain helper | Implemented |
 | Dynamic Island | Software capsule with a pulsing Liquid Glass-style Siri orb button, Now Playing metadata with album artwork, torch/charging status, expandable previous/play-pause/next controls, persistent live countdown timer | SpringBoard overlay; Siri orb opens the Gemini assistant; music controls use the system music player; countdown end time is saved and restored after SpringBoard restarts; Live Activities integration pending |
 | Native app tab bars | UITabBar blur/tint, rounded border, spring tap and lens highlight; independent AppTabBarGlassEnabled setting | Experimental for selected Apple apps; original appearance is restored when disabled |
+| Keyboard glass | Per-key translucent rounded glass overlays in supported iOS keyboard windows; independently toggleable | Experimental view-class detection in selected Apple apps; key layout and input behavior remain native |
 | App alert appearance | UIAlertController corner and border styling with independent AppAlertGlassEnabled setting; captures and restores the prior layer appearance when disabled | Does not restyle every protected permission prompt; styling is limited to ordinary app alert controllers |
 | Home Screen icons | Glass overlay, tint modes, large scaling, hide labels | SpringBoard hooks; experimental, device testing pending |
 | Home Screen dock | Glass surface and saved enable preference | SBDockView hook; experimental, device testing pending |
