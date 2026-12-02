@@ -3,6 +3,7 @@
 #import "FABLELockStudioController.h"
 #import "FABLEControlCentreController.h"
 #import "FABLEIntelligenceController.h"
+#import "FABLEHomeStudioController.h"
 
 static NSString * const kFABLEPrefs = @"com.fable.ios27";
 
@@ -115,6 +116,13 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [controlCentre addTarget:self action:@selector(openControlCentre) forControlEvents:UIControlEventTouchUpInside];
     [self.scroll addSubview:controlCentre];
     y += 40;
+    UIButton *homeStudio = [UIButton buttonWithType:UIButtonTypeSystem];
+    homeStudio.frame = CGRectMake(18,y,width-36,34);
+    [homeStudio setTitle:@"Open Home Screen Studio" forState:UIControlStateNormal];
+    [homeStudio setTitleColor:UIColor.systemBlueColor forState:UIControlStateNormal];
+    [homeStudio addTarget:self action:@selector(openHomeStudio) forControlEvents:UIControlEventTouchUpInside];
+    [self.scroll addSubview:homeStudio];
+    y += 40;
     UIButton *intelligence = [UIButton buttonWithType:UIButtonTypeSystem];
     intelligence.frame = CGRectMake(18,y,width-36,34);
     [intelligence setTitle:@"Apple Intelligence & Siri" forState:UIControlStateNormal];
@@ -173,6 +181,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     self.panel.tintColor = [UIColor colorWithWhite:0.92 alpha:self.glassTint.value];
     [self.panel applyMaterial];
 }
+- (void)openHomeStudio { [[FABLEHomeStudioController shared] presentFromWindow:self.hostWindow]; }
 - (void)openLockStudio { [[FABLELockStudioController shared] presentFromWindow:self.hostWindow]; }
 - (void)openControlCentre { [[FABLEControlCentreController shared] presentFromWindow:self.hostWindow]; }
 - (void)openIntelligence { [[FABLEIntelligenceController shared] presentFromWindow:self.hostWindow]; }
