@@ -1,7 +1,8 @@
 #import <UIKit/UIKit.h>
 #import "FABLEPreferences.h"
 #import "FABLEDIslandController.h"
-#import "FABLEGlassSurface.h"\n#import "FABLELockStudioController.h"
+#import "FABLEGlassSurface.h"
+#import "FABLELockStudioController.h"
 #import <objc/message.h>
 #import <objc/runtime.h>
 
@@ -94,6 +95,15 @@ static void FABLEStyleClockLabels(UIView *view, CGFloat size, CGFloat width, CGF
 %hook SBFLockScreenDateView
 - (void)layoutSubviews {
     %orig;
+    UIView *lockDateView = (UIView *)self;
+    if (!objc_getAssociatedObject(lockDateView, &kFABLELockGestureTargetKey)) {
+        FABLELockScreenGestureTarget *target = [FABLELockScreenGestureTarget new];
+        UILongPressGestureRecognizer *longPress = [[UILongPressGestureRecognizer alloc] initWithTarget:target action:@selector(openStudio:)];
+        longPress.minimumPressDuration = 0.65;
+        longPress.cancelsTouchesInView = NO;
+        [lockDateView addGestureRecognizer:longPress];
+        objc_setAssociatedObject(lockDateView, &kFABLELockGestureTargetKey, target, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
     if (!enabled) return;
