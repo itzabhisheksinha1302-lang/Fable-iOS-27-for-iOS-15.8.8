@@ -100,7 +100,22 @@
             self.notificationStack.frame=saved;
         }
     }
+    [self layoutNotificationRows];
     [self updatePreview];
+}
+- (void)layoutNotificationRows {
+    CGFloat width=self.notificationStack.bounds.size.width;
+    CGFloat height=self.notificationStack.bounds.size.height;
+    CGFloat rowHeight=(height-4)/3.0;
+    for(NSInteger i=0;i<3;i++){
+        UIView *row=[self.notificationStack viewWithTag:600+i];
+        if(!row) continue;
+        row.frame=CGRectMake(8,2+i*rowHeight,width-16,rowHeight);
+        UILabel *app=(UILabel *)[row viewWithTag:1];
+        UILabel *body=(UILabel *)[row viewWithTag:2];
+        app.frame=CGRectMake(4,1,row.bounds.size.width-8,MAX(9,rowHeight*0.42));
+        body.frame=CGRectMake(4,rowHeight*0.43,row.bounds.size.width-8,MAX(9,rowHeight*0.48));
+    }
 }
 - (void)dragNotificationStack:(UIPanGestureRecognizer *)gesture {
     CGPoint delta=[gesture translationInView:self.wallpaper];
@@ -120,16 +135,7 @@
     center.x=MIN(self.wallpaper.bounds.size.width-width/2,MAX(width/2,center.x));
     center.y=MIN(self.wallpaper.bounds.size.height-height/2,MAX(height/2,center.y));
     self.notificationStack.center=center;
-    CGFloat rowHeight=(height-4)/3.0;
-    for(NSInteger i=0;i<3;i++){
-        UIView *row=[self.notificationStack viewWithTag:600+i];
-        if(!row) continue;
-        row.frame=CGRectMake(8,2+i*rowHeight,width-16,rowHeight);
-        UILabel *app=(UILabel *)[row viewWithTag:1];
-        UILabel *body=(UILabel *)[row viewWithTag:2];
-        app.frame=CGRectMake(4,1,row.bounds.size.width-8,MAX(9,rowHeight*0.42));
-        body.frame=CGRectMake(4,rowHeight*0.43,row.bounds.size.width-8,MAX(9,rowHeight*0.48));
-    }
+    [self layoutNotificationRows];
     gesture.scale=1.0;
 }
 - (void)updatePreview {
