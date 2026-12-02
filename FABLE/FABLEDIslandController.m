@@ -60,7 +60,15 @@
 }
 - (void)mediaPlaybackDidChange:(NSNotification *)notification {
     MPMusicPlayerController *player = (MPMusicPlayerController *)notification.object;
-    if (player.playbackState == MPMusicPlaybackStatePlaying) [self showCurrentMedia]; else [self dismiss];
+    NSDictionary *info = MPNowPlayingInfoCenter.defaultCenter.nowPlayingInfo;
+    NSString *trackTitle = info[MPMediaItemPropertyTitle];
+    BOOL hasCurrentTrack = [trackTitle isKindOfClass:NSString.class] && trackTitle.length > 0;
+    if (player.playbackState == MPMusicPlaybackStatePlaying || hasCurrentTrack) {
+        [self showCurrentMedia];
+        [self updatePlaybackButton];
+    } else {
+        [self dismiss];
+    }
 }
 - (void)togglePlayback {
     MPMusicPlayerController *player = [MPMusicPlayerController systemMusicPlayer];
