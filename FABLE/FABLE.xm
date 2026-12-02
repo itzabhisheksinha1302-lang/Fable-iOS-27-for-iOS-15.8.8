@@ -16,7 +16,7 @@ static UIView *FABLEFindIconImageView(UIView *view) {
 
 static void FABLERefreshIconTree(UIView *root) {
     NSString *className = NSStringFromClass(root.class);
-    if ([className isEqualToString:@"SBIconView"] || [className isEqualToString:@"SBWallpaperEffectView"]) [root setNeedsLayout];
+    if ([className isEqualToString:@"SBIconView"] || [className isEqualToString:@"SBWallpaperEffectView"] || [className isEqualToString:@"SBFLockScreenDateView"]) [root setNeedsLayout];
     for (UIView *child in root.subviews) FABLERefreshIconTree(child);
 }
 
@@ -63,6 +63,33 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
 
 
 %group FABLESpringBoard
+%hook SBFLockScreenDateView
+- (void)layoutSubviews {
+    %orig;
+    NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
+    if (!enabled) return;
+    CGFloat size = [prefs objectForKey:@"LockClockSize"] ? [prefs floatForKey:@"LockClockSize"] : 76.0;
+    CGFloat width = [prefs objectForKey:@"LockClockWidth"] ? [prefs floatForKey:@"LockClockWidth"] : 1.0;
+    CGFloat height = [prefs objectForKey:@"LockClockHeight"] ? [prefs floatForKey:@"LockClockHeight"] : 1.0;
+    CGFloat hue = [prefs objectForKey:@"LockClockHue"] ? [prefs floatForKey:@"LockClockHue"] : 0.58;
+    void (^styleClockLabels)(UIView *) = ^(UIView *view) {
+        for (UIView *child in view.subviews) {
+            if ([child isKindOfClass:UILabel.class]) {
+                UILabel *label = (UILabel *)child;
+                if ([label.text containsString:@":"]) {
+                    label.font = [UIFont systemFontOfSize:MIN(100.0, MAX(42.0, size)) weight:UIFontWeightLight];
+                    label.textColor = [UIColor colorWithHue:hue saturation:0.25 brightness:1 alpha:1];
+                    label.transform = CGAffineTransformMake(width, 0, 0, height, 0, 0);
+                }
+            }
+            styleClockLabels(child);
+        }
+    };
+    styleClockLabels((UIView *)self);
+}
+%end
+
 %hook SBIconView
 - (void)layoutSubviews {
     %orig;
