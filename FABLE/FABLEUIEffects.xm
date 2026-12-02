@@ -21,7 +21,52 @@ static void FABLERestoreTabBarAppearance(UITabBar *tabBar) {
     objc_setAssociatedObject(tabBar,&kFABLEOriginalTabBarAppearanceKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
+static NSInteger const kFABLEKeyboardKeyGlassTag = 0xFAB132;
+
+static void FABLEStyleKeyboardTree(UIView *view, BOOL enabled) {
+    NSString *className=NSStringFromClass(view.class);
+    if ([className containsString:@"UIKBKeyView"]) {
+        UIView *glass=[view viewWithTag:kFABLEKeyboardKeyGlassTag];
+        if (enabled) {
+            if (!glass) {
+                glass=[[UIView alloc] initWithFrame:view.bounds];
+                glass.tag=kFABLEKeyboardKeyGlassTag;
+                glass.userInteractionEnabled=NO;
+                glass.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;
+                glass.backgroundColor=[UIColor colorWithWhite:1 alpha:0.18];
+                glass.layer.borderWidth=0.65;
+                glass.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.42].CGColor;
+                glass.layer.cornerRadius=MAX(6.0,MIN(view.bounds.size.width,view.bounds.size.height)*0.17);
+                [view insertSubview:glass atIndex:0];
+            } else {
+                glass.frame=view.bounds;
+                glass.layer.cornerRadius=MAX(6.0,MIN(view.bounds.size.width,view.bounds.size.height)*0.17);
+            }
+        } else {
+            [glass removeFromSuperview];
+        }
+    }
+    for (UIView *child in view.subviews) FABLEStyleKeyboardTree(child,enabled);
+}
+
+static void FABLEApplyKeyboardGlass(UIWindow *window) {
+    NSString *windowClass=NSStringFromClass(window.class);
+    if (![windowClass containsString:@"TextEffects"] && ![windowClass containsString:@"Keyboard"]) return;
+    NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    BOOL enabled=(![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"]) &&
+                 (! [prefs objectForKey:@"LiquidGlassEnabled"] || [prefs boolForKey:@"LiquidGlassEnabled"]) &&
+                 (![prefs objectForKey:@"KeyboardGlassEnabled"] || [prefs boolForKey:@"KeyboardGlassEnabled"]);
+    FABLEStyleKeyboardTree(window,enabled);
+}
+
 %group FABLENativeAppUI
+%hook UIWindow
+- (void)layoutSubviews {
+    %orig;
+    FABLEApplyKeyboardGlass(self);
+}
+%end
+
 %hook UITabBar
 - (void)layoutSubviews {
     %orig;
