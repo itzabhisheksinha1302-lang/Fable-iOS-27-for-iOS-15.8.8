@@ -19,6 +19,11 @@
 }
 @end
 static char kFABLELockGestureTargetKey;
+static char kFABLECCOriginalStyleKey;
+static NSInteger const kFABLECCGlassTag = 0xFAB131;
+
+@interface CCUIContentModuleContentContainerView : UIView
+@end
 
 static UIView *FABLEFindIconImageView(UIView *view) {
     for (UIView *child in view.subviews) {
@@ -196,6 +201,62 @@ static void FABLEStyleClockLabels(UIView *view, CGFloat size, CGFloat width, CGF
     } else if (overlay) {
         [overlay removeFromSuperview];
     }
+}
+%end
+
+%hook CCUIContentModuleContentContainerView
+- (void)layoutSubviews {
+    %orig;
+    NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
+    BOOL glass = ![prefs objectForKey:@"LiquidGlassEnabled"] || [prefs boolForKey:@"LiquidGlassEnabled"];
+    UIView *container = (UIView *)self;
+    UIView *material = [container viewWithTag:kFABLECCGlassTag];
+
+    if (!enabled || !glass) {
+        NSDictionary *original = objc_getAssociatedObject(container, &kFABLECCOriginalStyleKey);
+        if (original) {
+            container.backgroundColor = original[@"background"] == NSNull.null ? nil : original[@"background"];
+            container.layer.cornerRadius = [original[@"radius"] doubleValue];
+            container.layer.borderWidth = [original[@"borderWidth"] doubleValue];
+            id border = original[@"borderColor"];
+            container.layer.borderColor = border == NSNull.null ? nil : [border CGColor];
+            container.clipsToBounds = [original[@"clips"] boolValue];
+            objc_setAssociatedObject(container, &kFABLECCOriginalStyleKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+        [material removeFromSuperview];
+        return;
+    }
+
+    if (!objc_getAssociatedObject(container, &kFABLECCOriginalStyleKey)) {
+        NSDictionary *original = @{
+            @"background": container.backgroundColor ?: (id)NSNull.null,
+            @"radius": @(container.layer.cornerRadius),
+            @"borderWidth": @(container.layer.borderWidth),
+            @"borderColor": container.layer.borderColor ? [UIColor colorWithCGColor:container.layer.borderColor] : (id)NSNull.null,
+            @"clips": @(container.clipsToBounds)
+        };
+        objc_setAssociatedObject(container, &kFABLECCOriginalStyleKey, original, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+
+    if (!material) {
+        UIVisualEffectView *blur = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial]];
+        blur.tag = kFABLECCGlassTag;
+        blur.userInteractionEnabled = NO;
+        blur.frame = container.bounds;
+        blur.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        blur.layer.cornerRadius = 22.0;
+        blur.clipsToBounds = YES;
+        blur.contentView.backgroundColor = [UIColor colorWithWhite:1 alpha:0.10];
+        [container insertSubview:blur atIndex:0];
+        material = blur;
+    }
+    material.frame = container.bounds;
+    container.backgroundColor = UIColor.clearColor;
+    container.layer.cornerRadius = 22.0;
+    container.layer.borderWidth = 0.65;
+    container.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.25].CGColor;
+    container.clipsToBounds = YES;
 }
 %end
 
