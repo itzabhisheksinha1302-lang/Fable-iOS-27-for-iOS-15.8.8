@@ -61,6 +61,46 @@ static void FABLERestoreTabBarAppearance(UITabBar *tabBar) {
 }
 %end
 
+%hook UITabBarButton
+- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    %orig;
+    NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    BOOL enabled=(![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"]);
+    BOOL glassEnabled=(![prefs objectForKey:@"LiquidGlassEnabled"] || [prefs boolForKey:@"LiquidGlassEnabled"]);
+    if (!enabled || !glassEnabled) return;
+
+    UIView *button=(UIView *)self;
+    [UIView animateWithDuration:0.12 delay:0 options:UIViewAnimationOptionBeginFromCurrentState|UIViewAnimationOptionAllowUserInteraction animations:^{
+        button.transform=CGAffineTransformMakeScale(0.93,0.93);
+    } completion:^(BOOL finished) {
+        [UIView animateWithDuration:0.38 delay:0 usingSpringWithDamping:0.48 initialSpringVelocity:0.65 options:UIViewAnimationOptionBeginFromCurrentState|UIViewAnimationOptionAllowUserInteraction animations:^{
+            button.transform=CGAffineTransformIdentity;
+        } completion:nil];
+    }];
+
+    NSInteger lensTag=0xFAB130;
+    UIView *lens=[button viewWithTag:lensTag];
+    [lens removeFromSuperview];
+    CGFloat diameter=MIN(42.0,MAX(28.0,MIN(button.bounds.size.width,button.bounds.size.height)*0.72));
+    lens=[[UIView alloc] initWithFrame:CGRectMake((button.bounds.size.width-diameter)/2.0,(button.bounds.size.height-diameter)/2.0,diameter,diameter)];
+    lens.tag=lensTag;
+    lens.userInteractionEnabled=NO;
+    lens.backgroundColor=[UIColor colorWithWhite:1 alpha:0.22];
+    lens.layer.cornerRadius=diameter/2.0;
+    lens.layer.borderWidth=0.5;
+    lens.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.34].CGColor;
+    [button addSubview:lens];
+    lens.alpha=0.75;
+    lens.transform=CGAffineTransformMakeScale(0.72,0.72);
+    [UIView animateWithDuration:0.34 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
+        lens.alpha=0.0;
+        lens.transform=CGAffineTransformMakeScale(1.42,1.42);
+    } completion:^(BOOL finished) {
+        [lens removeFromSuperview];
+    }];
+}
+%end
+
 %hook UIAlertController
 - (void)viewDidLayoutSubviews {
     %orig;
