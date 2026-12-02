@@ -32,14 +32,13 @@ jobs:
 
       - name: Verify package output
         run: |
-          find .theos/packages packages -maxdepth 1 -type f -name '*.deb' -print -quit | grep -q .
+          find packages -maxdepth 1 -type f -name '*.deb' -print -quit | grep -q .
 
       - name: Upload Debian package
         uses: actions/upload-artifact@v4
         with:
           name: FABLE-rootless-deb
           path: |
-            .theos/packages/*.deb
             packages/*.deb
           if-no-files-found: error
           retention-days: 14
