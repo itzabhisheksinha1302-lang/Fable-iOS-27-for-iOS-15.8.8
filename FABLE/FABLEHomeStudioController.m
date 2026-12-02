@@ -60,7 +60,7 @@
  }
  self.dock.backgroundColor=[UIColor colorWithWhite:1 alpha:self.glassWidgets.on?0.34:0.18];
 }
-- (void)save {NSUserDefaults *d=[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"];[d setInteger:self.icons.selectedSegmentIndex forKey:@"HomeIconStyle"];[d setBool:self.largeIcons.on forKey:@"HomeLargeIcons"];[d setBool:self.labels.on forKey:@"HomeHideLabels"];[d setBool:self.dimWallpaper.on forKey:@"HomeDimWallpaper"];[d setBool:self.glassWidgets.on forKey:@"HomeGlassWidgets"];[d setBool:self.glassLibrary.on forKey:@"HomeGlassLibrary"];[d setFloat:self.dimAmount.value forKey:@"HomeDimAmount"];[d synchronize];[self close];}
+- (void)save {NSUserDefaults *d=[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"];[d setInteger:self.icons.selectedSegmentIndex forKey:@"HomeIconStyle"];[d setBool:self.largeIcons.on forKey:@"HomeLargeIcons"];[d setBool:self.labels.on forKey:@"HomeHideLabels"];[d setBool:self.dimWallpaper.on forKey:@"HomeDimWallpaper"];[d setBool:self.glassWidgets.on forKey:@"HomeGlassWidgets"];[d setBool:self.glassLibrary.on forKey:@"HomeGlassLibrary"];[d setFloat:self.dimAmount.value forKey:@"HomeDimAmount"];[d synchronize];[[NSNotificationCenter defaultCenter] postNotificationName:@"com.fable.ios27.preferencesChanged" object:nil];[self close];}
 - (void)presentFromWindow:(UIWindow *)window {self.host=window;self.view.frame=window.bounds;[window addSubview:self.view];self.view.alpha=0;[UIView animateWithDuration:0.3 animations:^{self.view.alpha=1;}];}
 - (void)close {[UIView animateWithDuration:0.2 animations:^{self.view.alpha=0;} completion:^(BOOL f){[self.view removeFromSuperview];}];}
 @end
