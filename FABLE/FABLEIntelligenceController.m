@@ -1,6 +1,7 @@
 #import "FABLEIntelligenceController.h"
 #import "FABLEGlassSurface.h"
 #import "FABLEKeyStore.h"
+#import "FABLEDIslandController.h"
 
 @interface FABLEIntelligenceController ()
 @property(nonatomic,strong)FABLEGlassSurface *panel;
@@ -54,5 +55,5 @@
  }] resume];
 }
 - (void)presentFromWindow:(UIWindow *)window {self.host=window;self.view.frame=window.bounds;[window addSubview:self.view];self.view.alpha=0;[UIView animateWithDuration:0.3 animations:^{self.view.alpha=1;}];}
-- (void)close {[self.prompt resignFirstResponder];[self.keyField resignFirstResponder];[UIView animateWithDuration:0.2 animations:^{self.view.alpha=0;} completion:^(BOOL f){[self.view removeFromSuperview];}];}
+- (void)close {[self.prompt resignFirstResponder];[self.keyField resignFirstResponder];[[FABLEDIslandController shared] setAssistantInteractiveView:nil];[UIView animateWithDuration:0.2 animations:^{self.view.alpha=0;} completion:^(BOOL f){[self.view removeFromSuperview];}];}
 @end

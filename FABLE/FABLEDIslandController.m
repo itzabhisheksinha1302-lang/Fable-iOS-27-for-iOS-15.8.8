@@ -2,23 +2,26 @@
 #import "FABLEGlassSurface.h"
 #import "FABLEPreferences.h"
 #import "FABLECustomizerController.h"
+#import "FABLEIntelligenceController.h"
 #import <MediaPlayer/MediaPlayer.h>
 #import <AVFoundation/AVFoundation.h>
 #import <math.h>
 
 @interface FABLEPassthroughWindow : UIWindow
 @property(nonatomic,weak) UIView *interactiveView;
+@property(nonatomic,weak) UIView *secondaryInteractiveView;
 @end
 @implementation FABLEPassthroughWindow
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
     UIView *hit=[super hitTest:point withEvent:event];
     if (!hit || hit==self.rootViewController.view) return nil;
     if (self.interactiveView && (hit==self.interactiveView || [hit isDescendantOfView:self.interactiveView])) return hit;
+    if (self.secondaryInteractiveView && hit!=self.secondaryInteractiveView && [hit isDescendantOfView:self.secondaryInteractiveView]) return hit;
     return nil;
 }
 @end
 
-@interface FABLEDIslandController ()
+@interface FABLEDIslandController () <UIGestureRecognizerDelegate>
 @property (nonatomic, strong) UIWindow *window;
 @property (nonatomic, strong) FABLEGlassSurface *pill;
 @property (nonatomic, strong) UILabel *titleLabel;
@@ -27,6 +30,8 @@
 @property (nonatomic, strong) UIButton *playPauseButton;
 @property (nonatomic, strong) UIButton *previousButton;
 @property (nonatomic, strong) UIButton *nextButton;
+@property (nonatomic, strong) UIView *assistantOrb;
+@property (nonatomic, strong) UIButton *assistantOrbButton;
 @property (nonatomic, strong) NSTimer *countdownTimer;
 @property (nonatomic, strong) NSDate *countdownEndDate;
 @property (nonatomic) BOOL countdownUIActive;
@@ -110,6 +115,20 @@
     NSString *symbol = player.playbackState == MPMusicPlaybackStatePlaying ? @"pause.fill" : @"play.fill";
     [self.playPauseButton setImage:[UIImage systemImageNamed:symbol] forState:UIControlStateNormal];
 }
+- (void)openIntelligence {
+    [self installIfNeeded];
+    if (!self.window) return;
+    FABLEIntelligenceController *assistant=[FABLEIntelligenceController shared];
+    [assistant presentFromWindow:self.window];
+    ((FABLEPassthroughWindow *)self.window).secondaryInteractiveView=assistant.view;
+}
+- (void)setAssistantInteractiveView:(UIView *)view {
+    if ([self.window isKindOfClass:FABLEPassthroughWindow.class]) ((FABLEPassthroughWindow *)self.window).secondaryInteractiveView=view;
+}
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
+    UIView *v=touch.view;
+    return !(v==self.assistantOrbButton || [v isDescendantOfView:self.assistantOrbButton]);
+}
 - (void)openCustomizer:(UILongPressGestureRecognizer *)gesture {
     if (gesture.state == UIGestureRecognizerStateBegan) [[FABLECustomizerController shared] presentFromWindow:self.window];
 }
@@ -142,10 +161,34 @@
     [self.window.rootViewController.view addSubview:self.pill];
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(showCurrentMedia)];
     tap.cancelsTouchesInView = NO;
+    tap.delegate=self;
     [self.pill addGestureRecognizer:tap];
     UILongPressGestureRecognizer *customizePress = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(openCustomizer:)];
     customizePress.minimumPressDuration = 0.55;
     [self.pill addGestureRecognizer:customizePress];
+    self.assistantOrb=[[UIView alloc]initWithFrame:CGRectMake((width-38.0)/2.0,-4.0,38.0,38.0)];
+    self.assistantOrb.layer.cornerRadius=19.0;
+    self.assistantOrb.layer.borderWidth=1.0;
+    self.assistantOrb.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.78].CGColor;
+    self.assistantOrb.layer.shadowColor=[UIColor colorWithRed:0.22 green:0.58 blue:1 alpha:1].CGColor;
+    self.assistantOrb.layer.shadowOpacity=0.9;
+    self.assistantOrb.layer.shadowRadius=13.0;
+    self.assistantOrb.layer.shadowOffset=CGSizeZero;
+    CAGradientLayer *assistantGlow=[CAGradientLayer layer];
+    assistantGlow.frame=self.assistantOrb.bounds;
+    assistantGlow.cornerRadius=19.0;
+    assistantGlow.colors=@[(id)[UIColor colorWithRed:0.24 green:0.72 blue:1 alpha:1].CGColor,(id)[UIColor colorWithRed:0.48 green:0.38 blue:1 alpha:0.98].CGColor,(id)[UIColor colorWithRed:0.20 green:0.90 blue:0.82 alpha:0.96].CGColor];
+    assistantGlow.startPoint=CGPointMake(0.05,0.1);assistantGlow.endPoint=CGPointMake(0.95,0.9);
+    [self.assistantOrb.layer addSublayer:assistantGlow];
+    [self.pill addSubview:self.assistantOrb];
+    self.assistantOrbButton=[UIButton buttonWithType:UIButtonTypeCustom];
+    self.assistantOrbButton.frame=self.assistantOrb.frame;
+    self.assistantOrbButton.accessibilityLabel=@"Open FABLE Intelligence";
+    [self.assistantOrbButton addTarget:self action:@selector(openIntelligence) forControlEvents:UIControlEventTouchUpInside];
+    [self.pill addSubview:self.assistantOrbButton];
+    CABasicAnimation *orbPulse=[CABasicAnimation animationWithKeyPath:@"transform.scale"];
+    orbPulse.fromValue=@0.96;orbPulse.toValue=@1.06;orbPulse.duration=1.8;orbPulse.autoreverses=YES;orbPulse.repeatCount=HUGE_VALF;
+    [self.assistantOrb.layer addAnimation:orbPulse forKey:@"fable.dynamic-island.assistant-pulse"];
     self.titleLabel = [UILabel new];
     self.titleLabel.textColor = UIColor.whiteColor;
     self.titleLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
@@ -225,6 +268,7 @@
     [UIView animateWithDuration:0.38 delay:0 usingSpringWithDamping:0.78 initialSpringVelocity:0.4 options:UIViewAnimationOptionCurveEaseOut animations:^{
         self.pill.frame = CGRectMake((self.window.bounds.size.width-width)/2.0, 5.0, width, 58.0);
         self.pill.cornerRadius = 25.0;
+        self.assistantOrb.alpha=0;self.assistantOrbButton.alpha=0;
         [self.pill applyMaterial];
         [self layoutExpandedContent];
         self.titleLabel.alpha = 1;
@@ -257,6 +301,7 @@
     [UIView animateWithDuration:0.28 delay:0 usingSpringWithDamping:0.82 initialSpringVelocity:0.3 options:UIViewAnimationOptionCurveEaseInOut animations:^{
         self.pill.frame = CGRectMake((self.window.bounds.size.width-width)/2.0, 7.0, width, 30.0);
         self.pill.cornerRadius = 16.0;
+        self.assistantOrb.alpha=1;self.assistantOrbButton.alpha=1;
         [self.pill applyMaterial];
         self.titleLabel.alpha = 0;
         self.subtitleLabel.alpha = 0;
