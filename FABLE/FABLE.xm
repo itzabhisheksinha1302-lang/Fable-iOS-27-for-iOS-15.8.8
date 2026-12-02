@@ -77,11 +77,45 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
 }
 
 
+static char kFABLEOriginalClockStyleKey;
+
+static void FABLERestoreClockLabels(UIView *view) {
+    for (UIView *child in view.subviews) {
+        if ([child isKindOfClass:UILabel.class]) {
+            UILabel *label=(UILabel *)child;
+            NSDictionary *original=objc_getAssociatedObject(label,&kFABLEOriginalClockStyleKey);
+            if (original) {
+                label.font=original[@"font"];
+                label.textColor=original[@"color"];
+                label.transform=[original[@"transform"] CGAffineTransformValue];
+                label.layer.shadowColor=[original[@"shadowColor"] CGColor];
+                label.layer.shadowOpacity=[original[@"shadowOpacity"] floatValue];
+                label.layer.shadowRadius=[original[@"shadowRadius"] floatValue];
+                label.layer.shadowOffset=[original[@"shadowOffset"] CGSizeValue];
+                objc_setAssociatedObject(label,&kFABLEOriginalClockStyleKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            }
+        }
+        FABLERestoreClockLabels(child);
+    }
+}
+
 static void FABLEStyleClockLabels(UIView *view, CGFloat size, CGFloat width, CGFloat height, CGFloat hue, NSInteger style) {
     for (UIView *child in view.subviews) {
         if ([child isKindOfClass:UILabel.class]) {
             UILabel *label = (UILabel *)child;
             if ([label.text containsString:@":"]) {
+                if (!objc_getAssociatedObject(label,&kFABLEOriginalClockStyleKey)) {
+                    NSDictionary *original=@{
+                        @"font":label.font,
+                        @"color":label.textColor,
+                        @"transform":[NSValue valueWithCGAffineTransform:label.transform],
+                        @"shadowColor":label.layer.shadowColor?[UIColor colorWithCGColor:label.layer.shadowColor]:UIColor.clearColor,
+                        @"shadowOpacity":@(label.layer.shadowOpacity),
+                        @"shadowRadius":@(label.layer.shadowRadius),
+                        @"shadowOffset":[NSValue valueWithCGSize:label.layer.shadowOffset]
+                    };
+                    objc_setAssociatedObject(label,&kFABLEOriginalClockStyleKey,original,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                }
                 label.font = [UIFont systemFontOfSize:MIN(100.0, MAX(42.0, size)) weight:(style == 2 ? UIFontWeightSemibold : UIFontWeightLight)];
                 label.textColor = [UIColor colorWithHue:hue saturation:0.25 brightness:1 alpha:1];
                 label.layer.shadowColor = UIColor.blackColor.CGColor;
@@ -110,7 +144,7 @@ static void FABLEStyleClockLabels(UIView *view, CGFloat size, CGFloat width, CGF
     }
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
-    if (!enabled) return;
+    if (!enabled) { FABLERestoreClockLabels((UIView *)self); return; }
     CGFloat size = [prefs objectForKey:@"LockClockSize"] ? [prefs floatForKey:@"LockClockSize"] : 76.0;
     CGFloat width = [prefs objectForKey:@"LockClockWidth"] ? [prefs floatForKey:@"LockClockWidth"] : 1.0;
     CGFloat height = [prefs objectForKey:@"LockClockHeight"] ? [prefs floatForKey:@"LockClockHeight"] : 1.0;
