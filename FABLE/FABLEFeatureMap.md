@@ -6,7 +6,7 @@ This map distinguishes reusable UI modules from verified system integrations. A 
 |---|---|---|
 | Glass material helper | UIKit blur, tint and highlight surface | Used by FABLE panels |
 | Main customiser | Preferences and editing controls | Opens from the software island |
-| Lock Screen Studio | Draggable clock/date/widget preview, draggable notification stack, adjustable clock size/width/height/colour and saved layout | Long-press on native Lock Screen date/clock view opens the editor; native notification/widget replacement and wallpaper depth segmentation remain pending; hook needs device testing |
+| Lock Screen Studio | Draggable clock/date/widget preview, draggable notification stack, adjustable clock size/width/height/colour, Classic/Glass/Bold native clock styling and saved layout | Long-press on native Lock Screen date/clock view opens the editor; native notification/widget replacement and wallpaper depth segmentation remain pending; hook needs device testing |
 | Control Centre Studio | Paged preview, add-page UI and saved tile states | Native Control Centre integration pending; Torch tile can toggle LED; other tiles are previews |
 | Gemini interface | Siri-style orb and online Gemini request | Requires user's own API key and internet |
 | Gemini key storage | iOS Keychain helper | Implemented |
