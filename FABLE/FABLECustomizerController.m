@@ -208,6 +208,8 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [d setBool:self.masterEnabled.on forKey:@"Enabled"];
     [d setBool:self.glassEnabled.on forKey:@"LiquidGlassEnabled"];
     [d synchronize];
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"com.fable.ios27.preferencesChanged" object:nil];
+    [[FABLEDIslandController shared] refresh];
 }
 - (void)saveAndClose {
     NSUserDefaults *d = [[NSUserDefaults alloc] initWithSuiteName:kFABLEPrefs];

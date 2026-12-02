@@ -90,7 +90,22 @@
     if ([d objectForKey:@"LockClockStyle"]) self.style.selectedSegmentIndex=[d integerForKey:@"LockClockStyle"];
     NSArray *keys=@[@"LockDateFrame",@"LockClockFrame",@"LockWidgetFrame"];
     NSArray *items=@[self.date,self.clock,self.widget];
-    for (NSInteger i=0;i<keys.count;i++) { NSString *value=[d stringForKey:keys[i]]; FABLEDraggablePreviewItem *item=(FABLEDraggablePreviewItem *)items[i]; if (value.length) item.frame=CGRectFromString(value); }
+    for (NSInteger i=0;i<keys.count;i++) {
+        NSString *value=[d stringForKey:keys[i]];
+        FABLEDraggablePreviewItem *item=(FABLEDraggablePreviewItem *)items[i];
+        if (value.length) {
+            CGRect savedFrame=CGRectFromString(value);
+            if (!CGRectIsEmpty(savedFrame) && !CGRectIsNull(savedFrame)) {
+                CGFloat parentWidth=self.wallpaper.bounds.size.width;
+                CGFloat parentHeight=self.wallpaper.bounds.size.height;
+                savedFrame.size.width=MIN(parentWidth,MAX(MIN(80.0,parentWidth),savedFrame.size.width));
+                savedFrame.size.height=MIN(parentHeight,MAX(MIN(20.0,parentHeight),savedFrame.size.height));
+                savedFrame.origin.x=MIN(parentWidth-savedFrame.size.width,MAX(0.0,savedFrame.origin.x));
+                savedFrame.origin.y=MIN(parentHeight-savedFrame.size.height,MAX(0.0,savedFrame.origin.y));
+                item.frame=savedFrame;
+            }
+        }
+    }
     NSString *notificationFrame=[d stringForKey:@"LockNotificationStackFrame"];
     if (notificationFrame.length) {
         CGRect saved=CGRectFromString(notificationFrame);
