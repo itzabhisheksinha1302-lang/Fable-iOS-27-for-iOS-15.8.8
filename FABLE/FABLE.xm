@@ -14,6 +14,11 @@ static UIView *FABLEFindIconImageView(UIView *view) {
     return nil;
 }
 
+static void FABLERefreshIconTree(UIView *root) {
+    if ([NSStringFromClass(root.class) isEqualToString:@"SBIconView"]) [root setNeedsLayout];
+    for (UIView *child in root.subviews) FABLERefreshIconTree(child);
+}
+
 static void FABLEApplyIconPreferences(UIView *iconView) {
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
@@ -99,6 +104,9 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
 %hook SpringBoard
 - (void)applicationDidFinishLaunching:(id)application {
     %orig;
+    [[NSNotificationCenter defaultCenter] addObserverForName:@"com.fable.ios27.preferencesChanged" object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
+        for (UIWindow *window in UIApplication.sharedApplication.windows) FABLERefreshIconTree(window);
+    }];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [[FABLEDIslandController shared] installIfNeeded];
     });
