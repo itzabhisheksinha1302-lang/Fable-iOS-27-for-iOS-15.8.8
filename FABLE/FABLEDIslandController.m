@@ -52,7 +52,7 @@
     return controller;
 }
 - (void)installIfNeeded {
-    if (![FABLEPreferences shared].enabled || ![FABLEPreferences shared].islandEnabled) { self.window.hidden = YES; return; }
+    if (![FABLEPreferences shared].islandEnabled) { self.window.hidden = YES; return; }
     if (self.window) { self.window.hidden = NO; return; }
     UIWindowScene *scene = nil;
     for (UIScene *candidate in UIApplication.sharedApplication.connectedScenes) {
