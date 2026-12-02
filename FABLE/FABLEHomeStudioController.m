@@ -24,10 +24,10 @@
  self.preview=[[UIView alloc]initWithFrame:CGRectMake(18,54,w-36,190)];self.preview.layer.cornerRadius=24;self.preview.clipsToBounds=YES;self.preview.backgroundColor=[UIColor colorWithRed:0.27 green:0.40 blue:0.62 alpha:1];[self.panel addSubview:self.preview];
  CAGradientLayer *bg=[CAGradientLayer layer];bg.frame=self.preview.bounds;bg.colors=@[(id)[UIColor colorWithRed:0.22 green:0.37 blue:0.58 alpha:1].CGColor,(id)[UIColor colorWithRed:0.58 green:0.49 blue:0.68 alpha:1].CGColor];[self.preview.layer insertSublayer:bg atIndex:0];
  NSArray *symbols=@[@"message.fill",@"calendar",@"photo.fill",@"camera.fill",@"music.note",@"gearshape.fill",@"map.fill",@"cloud.fill"];
- for(int i=0;i<8;i++){CGFloat x=24+(i%4)*65,y=22+(i/4)*72;UIView *icon=[[UIView alloc]initWithFrame:CGRectMake(x,y,46,46)];icon.backgroundColor=[UIColor colorWithWhite:1 alpha:0.82];icon.layer.cornerRadius=13;UIImageView *iv=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[i]]];iv.frame=CGRectMake(10,10,26,26);iv.tintColor=[UIColor systemBlueColor];[icon addSubview:iv];[self.preview addSubview:icon];UILabel *name=[[UILabel alloc]initWithFrame:CGRectMake(x-5,y+47,56,13)];name.text=@[@"Messages",@"Calendar",@"Photos",@"Camera",@"Music",@"Settings",@"Maps",@"Weather"][i];name.font=[UIFont systemFontOfSize:8];name.textAlignment=NSTextAlignmentCenter;name.textColor=UIColor.whiteColor;name.tag=910;[self.preview addSubview:name];}
+ for(int i=0;i<8;i++){CGFloat x=24+(i%4)*65,y=22+(i/4)*72;UIView *icon=[[UIView alloc]initWithFrame:CGRectMake(x,y,46,46)];icon.backgroundColor=[UIColor colorWithWhite:1 alpha:0.82];icon.layer.cornerRadius=13;icon.tag=800+i;UIImageView *iv=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[i]]];iv.frame=CGRectMake(10,10,26,26);iv.tintColor=[UIColor systemBlueColor];iv.tag=900+i;[icon addSubview:iv];[self.preview addSubview:icon];UILabel *name=[[UILabel alloc]initWithFrame:CGRectMake(x-5,y+47,56,13)];name.text=@[@"Messages",@"Calendar",@"Photos",@"Camera",@"Music",@"Settings",@"Maps",@"Weather"][i];name.font=[UIFont systemFontOfSize:8];name.textAlignment=NSTextAlignmentCenter;name.textColor=UIColor.whiteColor;name.tag=910;[self.preview addSubview:name];}
  self.dock=[[UIView alloc]initWithFrame:CGRectMake(12,142,w-60,38)];self.dock.backgroundColor=[UIColor colorWithWhite:1 alpha:0.22];self.dock.layer.cornerRadius=15;[self.preview addSubview:self.dock];
  CGFloat y=260;
- self.icons=[[UISegmentedControl alloc]initWithItems:@[@"Normal",@"Tinted",@"Glass",@"Dark"]];self.icons.frame=CGRectMake(18,y,w-36,32);[self.panel addSubview:self.icons];y+=42;
+ self.icons=[[UISegmentedControl alloc]initWithItems:@[@"Normal",@"Tinted",@"Glass",@"Dark"]];self.icons.frame=CGRectMake(18,y,w-36,32);[self.icons addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged];[self.panel addSubview:self.icons];y+=42;
  [self addSwitch:@"Large icons" control:&_largeIcons y:&y width:w];
  [self addSwitch:@"Hide icon labels" control:&_labels y:&y width:w];
  [self addSwitch:@"Dim wallpaper" control:&_dimWallpaper y:&y width:w];
@@ -43,7 +43,23 @@
  *control=[[UISwitch alloc]initWithFrame:CGRectMake(w-76,*y-2,48,30)];[*control addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged];[self.panel addSubview:*control];*y+=34;
 }
 - (void)loadSaved {NSUserDefaults *d=[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"];self.icons.selectedSegmentIndex=[d objectForKey:@"HomeIconStyle"]?[d integerForKey:@"HomeIconStyle"]:2;self.largeIcons.on=[d boolForKey:@"HomeLargeIcons"];self.labels.on=[d boolForKey:@"HomeHideLabels"];self.dimWallpaper.on=[d boolForKey:@"HomeDimWallpaper"];self.glassWidgets.on=[d boolForKey:@"HomeGlassWidgets"];self.glassLibrary.on=[d boolForKey:@"HomeGlassLibrary"];self.dimAmount.value=[d objectForKey:@"HomeDimAmount"]?[d floatForKey:@"HomeDimAmount"]:0.18;}
-- (void)updatePreview {CGFloat dim=self.dimWallpaper.on?self.dimAmount.value:0;self.preview.alpha=1.0-dim*0.45;for(UIView *v in self.preview.subviews){if(v.tag==910)v.hidden=self.labels.on;}CGFloat scale=self.largeIcons.on?1.12:1.0;for(UIView *v in self.preview.subviews){if(v.frame.size.width==46) v.transform=CGAffineTransformMakeScale(scale,scale);}self.dock.backgroundColor=[UIColor colorWithWhite:1 alpha:self.glassWidgets.on?0.34:0.18];}
+- (void)updatePreview {
+ CGFloat dim=self.dimWallpaper.on?self.dimAmount.value:0;self.preview.alpha=1.0-dim*0.45;
+ CGFloat scale=self.largeIcons.on?1.12:1.0;
+ for(UIView *v in self.preview.subviews){
+  if(v.tag==910)v.hidden=self.labels.on;
+  if(v.tag>=800 && v.tag<808){
+   v.transform=CGAffineTransformMakeScale(scale,scale);
+   UIImageView *iv=(UIImageView *)[v viewWithTag:900+(v.tag-800)];
+   NSInteger style=self.icons.selectedSegmentIndex;
+   v.layer.borderWidth=style==2?0.8:0;
+   v.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.48].CGColor;
+   v.backgroundColor=style==0?[UIColor colorWithWhite:1 alpha:0.82]:(style==1?[UIColor colorWithRed:0.28 green:0.58 blue:0.98 alpha:0.58]:(style==2?[UIColor colorWithWhite:1 alpha:0.25]:[UIColor colorWithWhite:0.05 alpha:0.82]));
+   iv.tintColor=(style==1||style==3)?UIColor.whiteColor:UIColor.systemBlueColor;
+  }
+ }
+ self.dock.backgroundColor=[UIColor colorWithWhite:1 alpha:self.glassWidgets.on?0.34:0.18];
+}
 - (void)save {NSUserDefaults *d=[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"];[d setInteger:self.icons.selectedSegmentIndex forKey:@"HomeIconStyle"];[d setBool:self.largeIcons.on forKey:@"HomeLargeIcons"];[d setBool:self.labels.on forKey:@"HomeHideLabels"];[d setBool:self.dimWallpaper.on forKey:@"HomeDimWallpaper"];[d setBool:self.glassWidgets.on forKey:@"HomeGlassWidgets"];[d setBool:self.glassLibrary.on forKey:@"HomeGlassLibrary"];[d setFloat:self.dimAmount.value forKey:@"HomeDimAmount"];[d synchronize];[self close];}
 - (void)presentFromWindow:(UIWindow *)window {self.host=window;self.view.frame=window.bounds;[window addSubview:self.view];self.view.alpha=0;[UIView animateWithDuration:0.3 animations:^{self.view.alpha=1;}];}
 - (void)close {[UIView animateWithDuration:0.2 animations:^{self.view.alpha=0;} completion:^(BOOL f){[self.view removeFromSuperview];}];}
