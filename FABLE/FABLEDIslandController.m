@@ -4,6 +4,7 @@
 #import "FABLECustomizerController.h"
 #import <MediaPlayer/MediaPlayer.h>
 #import <AVFoundation/AVFoundation.h>
+#import <math.h>
 
 @interface FABLEPassthroughWindow : UIWindow
 @property(nonatomic,weak) UIView *interactiveView;
@@ -26,6 +27,8 @@
 @property (nonatomic, strong) UIButton *playPauseButton;
 @property (nonatomic, strong) UIButton *previousButton;
 @property (nonatomic, strong) UIButton *nextButton;
+@property (nonatomic, strong) NSTimer *countdownTimer;
+@property (nonatomic, strong) NSDate *countdownEndDate;
 @property (nonatomic, copy) dispatch_block_t dismissBlock;
 @end
 
@@ -50,6 +53,27 @@
     if (player.playbackState == MPMusicPlaybackStatePlaying) [player pause];
     else [player play];
     [self updatePlaybackButton];
+}
+- (void)startCountdownForSeconds:(NSTimeInterval)seconds {
+    [self.countdownTimer invalidate];
+    self.countdownEndDate = [NSDate dateWithTimeIntervalSinceNow:MAX(1, MIN(seconds, 86400))];
+    [self updateCountdownDisplay];
+    self.countdownTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 target:self selector:@selector(updateCountdownDisplay) userInfo:nil repeats:YES];
+}
+- (void)cancelCountdown {
+    [self.countdownTimer invalidate]; self.countdownTimer = nil; self.countdownEndDate = nil; [self dismiss];
+}
+- (void)updateCountdownDisplay {
+    if (!self.countdownEndDate) return;
+    NSInteger remaining = MAX(0, (NSInteger)ceil([self.countdownEndDate timeIntervalSinceNow]));
+    if (remaining <= 0) {
+        [self.countdownTimer invalidate]; self.countdownTimer = nil; self.countdownEndDate = nil;
+        [self showStatus:@"Timer finished" symbol:@"timer" duration:5.0];
+        return;
+    }
+    NSString *text = [NSString stringWithFormat:@"Timer %02ld:%02ld", (long)(remaining/60), (long)(remaining%60)];
+    if (self.pill.bounds.size.height < 50) [self showStatus:text symbol:@"timer" duration:0];
+    else self.titleLabel.text = text;
 }
 - (void)skipPrevious { [[MPMusicPlayerController systemMusicPlayer] skipToPreviousItem]; }
 - (void)skipNext { [[MPMusicPlayerController systemMusicPlayer] skipToNextItem]; }

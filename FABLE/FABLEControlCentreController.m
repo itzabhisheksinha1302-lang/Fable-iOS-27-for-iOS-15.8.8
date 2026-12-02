@@ -2,6 +2,7 @@
 #import "FABLEGlassSurface.h"
 #import <AVFoundation/AVFoundation.h>
 #import <MediaPlayer/MediaPlayer.h>
+#import "FABLEDIslandController.h"
 @interface FABLEControlCentreController ()
 @property(nonatomic,strong)FABLEGlassSurface *panel;
 @property(nonatomic,strong)UIScrollView *pages;
@@ -43,8 +44,17 @@
  UIButton *close=[UIButton buttonWithType:UIButtonTypeSystem];close.frame=CGRectMake(w/2,h-44,w/2-18,32);[close setTitle:@"Done" forState:UIControlStateNormal];[close addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];[self.panel addSubview:close];
 }
 - (void)changeBrightness:(UISlider *)sender { UIScreen.mainScreen.brightness = sender.value; }
+- (void)presentTimerSetup {
+    UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"FABLE Timer" message:@"Enter a countdown in seconds (up to 24 hours)." preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field){field.placeholder=@"300 seconds";field.text=@"300";field.keyboardType=UIKeyboardTypeNumberPad;}];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel Active Timer" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action){[[FABLEDIslandController shared] cancelCountdown];}]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Start" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action){NSInteger seconds=[alert.textFields.firstObject.text integerValue];if(seconds>0)[[FABLEDIslandController shared] startCountdownForSeconds:MIN(seconds,86400)];}]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
 - (void)togglePreviewTile:(UIButton *)sender {
     NSInteger index=sender.tag;
+    if(index==5){[self presentTimerSetup];return;}
     NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     NSString *key=[NSString stringWithFormat:@"ControlTile_%ld",(long)index];
     BOOL active=![prefs boolForKey:key];

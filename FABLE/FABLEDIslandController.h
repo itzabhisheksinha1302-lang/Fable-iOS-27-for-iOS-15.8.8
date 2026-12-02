@@ -7,5 +7,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)showMusicTitle:(NSString *)title subtitle:(NSString *)subtitle;
 - (void)showStatus:(NSString *)status symbol:(NSString *)symbol duration:(NSTimeInterval)duration;
 - (void)dismiss;
+- (void)startCountdownForSeconds:(NSTimeInterval)seconds;
+- (void)cancelCountdown;
 @end
 NS_ASSUME_NONNULL_END
