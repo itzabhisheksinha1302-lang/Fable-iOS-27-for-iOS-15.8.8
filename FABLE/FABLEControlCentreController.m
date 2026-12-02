@@ -28,7 +28,7 @@
    if (idx == 10) {
     UISlider *slider=[[UISlider alloc]initWithFrame:CGRectMake(12,59,bw-24,14)];slider.minimumValue=0;slider.maximumValue=1;slider.value=UIScreen.mainScreen.brightness;slider.tag=idx;[slider addTarget:self action:@selector(changeBrightness:) forControlEvents:UIControlEventValueChanged];[tile addSubview:slider];
    } else if (idx == 11) {
-    MPVolumeView *volume=[[MPVolumeView alloc]initWithFrame:CGRectMake(8,57,bw-16,20)];volume.showsRouteButton=NO;[tile addSubview:volume];
+    MPVolumeView *volume=[[MPVolumeView alloc]initWithFrame:CGRectMake(8,57,bw-16,20)];[tile addSubview:volume];
    } else {
     UIButton *tap=[UIButton buttonWithType:UIButtonTypeCustom]; tap.frame=tile.bounds; tap.tag=idx; tap.backgroundColor=UIColor.clearColor; [tap addTarget:self action:@selector(togglePreviewTile:) forControlEvents:UIControlEventTouchUpInside]; [tile addSubview:tap];
    }

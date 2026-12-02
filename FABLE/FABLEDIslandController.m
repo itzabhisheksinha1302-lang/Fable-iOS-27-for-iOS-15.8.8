@@ -24,6 +24,8 @@
 @property (nonatomic, strong) UILabel *subtitleLabel;
 @property (nonatomic, strong) UIImageView *symbolView;
 @property (nonatomic, strong) UIButton *playPauseButton;
+@property (nonatomic, strong) UIButton *previousButton;
+@property (nonatomic, strong) UIButton *nextButton;
 @property (nonatomic, copy) dispatch_block_t dismissBlock;
 @end
 
@@ -49,6 +51,8 @@
     else [player play];
     [self updatePlaybackButton];
 }
+- (void)skipPrevious { [[MPMusicPlayerController systemMusicPlayer] skipToPreviousItem]; }
+- (void)skipNext { [[MPMusicPlayerController systemMusicPlayer] skipToNextItem]; }
 - (void)updatePlaybackButton {
     MPMusicPlayerController *player = [MPMusicPlayerController systemMusicPlayer];
     NSString *symbol = player.playbackState == MPMusicPlaybackStatePlaying ? @"pause.fill" : @"play.fill";
@@ -112,6 +116,18 @@
     self.playPauseButton.alpha = 0;
     [self.playPauseButton addTarget:self action:@selector(togglePlayback) forControlEvents:UIControlEventTouchUpInside];
     [self.pill addSubview:self.playPauseButton];
+    self.previousButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    self.previousButton.tintColor = UIColor.whiteColor;
+    [self.previousButton setImage:[UIImage systemImageNamed:@"backward.fill"] forState:UIControlStateNormal];
+    [self.previousButton addTarget:self action:@selector(skipPrevious) forControlEvents:UIControlEventTouchUpInside];
+    self.previousButton.alpha = 0;
+    [self.pill addSubview:self.previousButton];
+    self.nextButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    self.nextButton.tintColor = UIColor.whiteColor;
+    [self.nextButton setImage:[UIImage systemImageNamed:@"forward.fill"] forState:UIControlStateNormal];
+    [self.nextButton addTarget:self action:@selector(skipNext) forControlEvents:UIControlEventTouchUpInside];
+    self.nextButton.alpha = 0;
+    [self.pill addSubview:self.nextButton];
     ((FABLEPassthroughWindow *)self.window).interactiveView = self.pill;
     MPMusicPlayerController *player = [MPMusicPlayerController systemMusicPlayer];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(mediaPlaybackDidChange:) name:MPMusicPlayerControllerPlaybackStateDidChangeNotification object:player];
@@ -124,10 +140,12 @@
     [self installIfNeeded];
 }
 - (void)layoutExpandedContent {
-    self.titleLabel.frame = CGRectMake(48, 9, self.pill.bounds.size.width-60, 17);
-    self.subtitleLabel.frame = CGRectMake(48, 28, self.pill.bounds.size.width-60, 14);
+    self.titleLabel.frame = CGRectMake(48, 9, self.pill.bounds.size.width-150, 17);
+    self.subtitleLabel.frame = CGRectMake(48, 28, self.pill.bounds.size.width-150, 14);
     self.symbolView.frame = CGRectMake(14, 16, 25, 25);
-    self.playPauseButton.frame = CGRectMake(self.pill.bounds.size.width-42, 14, 30, 30);
+    self.previousButton.frame = CGRectMake(self.pill.bounds.size.width-104, 15, 25, 28);
+    self.playPauseButton.frame = CGRectMake(self.pill.bounds.size.width-72, 14, 30, 30);
+    self.nextButton.frame = CGRectMake(self.pill.bounds.size.width-38, 15, 25, 28);
 }
 - (void)showMusicTitle:(NSString *)title subtitle:(NSString *)subtitle {
     if (self.dismissBlock) { dispatch_block_cancel(self.dismissBlock); self.dismissBlock = nil; }
@@ -149,6 +167,8 @@
         self.subtitleLabel.alpha = 1;
         self.symbolView.alpha = 1;
         self.playPauseButton.alpha = showPlayback ? 1 : 0;
+        self.previousButton.alpha = showPlayback ? 0.9 : 0;
+        self.nextButton.alpha = showPlayback ? 0.9 : 0;
     } completion:nil];
 }
 - (void)showStatus:(NSString *)status symbol:(NSString *)symbol duration:(NSTimeInterval)duration {
@@ -176,6 +196,8 @@
         self.subtitleLabel.alpha = 0;
         self.symbolView.alpha = 0;
         self.playPauseButton.alpha = 0;
+        self.previousButton.alpha = 0;
+        self.nextButton.alpha = 0;
     } completion:nil];
 }
 @end
