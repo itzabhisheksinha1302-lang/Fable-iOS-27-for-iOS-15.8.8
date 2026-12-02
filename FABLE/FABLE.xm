@@ -204,6 +204,8 @@ static void FABLEStyleClockLabels(UIView *view, CGFloat size, CGFloat width, CGF
 %hook SBFLockScreenDateView
 - (void)layoutSubviews {
     %orig;
+    UIWindow *lockWindow=((UIView *)self).window;
+    if (lockWindow) [[FABLELockPullSheetController shared] installInWindow:lockWindow];
     UIView *lockDateView = (UIView *)self;
     if (!objc_getAssociatedObject(lockDateView, &kFABLELockGestureTargetKey)) {
         FABLELockScreenGestureTarget *target = [FABLELockScreenGestureTarget new];
