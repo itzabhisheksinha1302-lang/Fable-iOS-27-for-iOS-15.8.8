@@ -3,6 +3,7 @@
 #import "FABLEPreferences.h"
 #import "FABLECustomizerController.h"
 #import <MediaPlayer/MediaPlayer.h>
+#import <AVFoundation/AVFoundation.h>
 
 @interface FABLEDIslandController ()
 @property (nonatomic, strong) UIWindow *window;
@@ -14,9 +15,19 @@
 
 @implementation FABLEDIslandController
 - (void)showCurrentMedia {
+    AVCaptureDevice *camera = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
+    if (camera.hasTorch && camera.torchActive) {
+        [self showStatus:@"Torch is on" symbol:@"flashlight.on.fill" duration:4.0];
+        return;
+    }
+    UIDevice.currentDevice.batteryMonitoringEnabled = YES;
+    if (UIDevice.currentDevice.batteryState == UIDeviceBatteryStateCharging || UIDevice.currentDevice.batteryState == UIDeviceBatteryStateFull) {
+        [self showStatus:@"Charging" symbol:@"battery.100percent.bolt" duration:3.0];
+        return;
+    }
     NSDictionary *info = MPNowPlayingInfoCenter.defaultCenter.nowPlayingInfo;
     NSString *title = info[MPMediaItemPropertyTitle] ?: @"Nothing Playing";
-    NSString *artist = info[MPMediaItemPropertyArtist] ?: @"Tap to view current media";
+    NSString *artist = info[MPMediaItemPropertyArtist] ?: @"No active media session";
     [self showMusicTitle:title subtitle:artist];
 }
 - (void)openCustomizer:(UILongPressGestureRecognizer *)gesture {
