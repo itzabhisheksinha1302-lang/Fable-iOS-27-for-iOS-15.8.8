@@ -3,6 +3,7 @@
 @interface FABLEHomeStudioController ()
 @property(nonatomic,strong)FABLEGlassSurface *panel;
 @property(nonatomic,strong)UIView *preview;
+@property(nonatomic,strong)UIView *wallpaperDimOverlay;
 @property(nonatomic,strong)UIView *dock;
 @property(nonatomic,strong)UISegmentedControl *icons;
 @property(nonatomic,strong)UISwitch *labels;
@@ -24,6 +25,7 @@
  UIButton *close=[UIButton buttonWithType:UIButtonTypeSystem];close.frame=CGRectMake(w-48,12,32,32);[close setImage:[UIImage systemImageNamed:@"xmark.circle.fill"] forState:UIControlStateNormal];[close addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];[self.panel addSubview:close];
  self.preview=[[UIView alloc]initWithFrame:CGRectMake(18,54,w-36,190)];self.preview.layer.cornerRadius=20;self.preview.clipsToBounds=YES;self.preview.backgroundColor=[UIColor colorWithRed:0.27 green:0.40 blue:0.62 alpha:1];[self.panel addSubview:self.preview];
  CAGradientLayer *bg=[CAGradientLayer layer];bg.frame=self.preview.bounds;bg.colors=@[(id)[UIColor colorWithRed:0.075 green:0.105 blue:0.16 alpha:1].CGColor,(id)[UIColor colorWithRed:0.19 green:0.22 blue:0.31 alpha:1].CGColor,(id)[UIColor colorWithRed:0.25 green:0.20 blue:0.30 alpha:1].CGColor];bg.locations=@[@0.0,@0.58,@1.0];[self.preview.layer insertSublayer:bg atIndex:0];
+ self.wallpaperDimOverlay=[[UIView alloc]initWithFrame:self.preview.bounds];self.wallpaperDimOverlay.backgroundColor=UIColor.blackColor;self.wallpaperDimOverlay.alpha=0;self.wallpaperDimOverlay.userInteractionEnabled=NO;self.wallpaperDimOverlay.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;[self.preview addSubview:self.wallpaperDimOverlay];
  NSArray *symbols=@[@"message.fill",@"calendar",@"photo.fill",@"camera.fill",@"music.note",@"gearshape.fill",@"map.fill",@"cloud.fill"];
  for(int i=0;i<8;i++){CGFloat x=24+(i%4)*65,y=22+(i/4)*72;UIView *icon=[[UIView alloc]initWithFrame:CGRectMake(x,y,46,46)];icon.backgroundColor=[UIColor colorWithWhite:1 alpha:0.92];icon.layer.cornerRadius=12;icon.tag=800+i;UIImageView *iv=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[i]]];iv.frame=CGRectMake(10,10,26,26);iv.tintColor=[UIColor systemBlueColor];iv.tag=900+i;[icon addSubview:iv];[self.preview addSubview:icon];UILabel *name=[[UILabel alloc]initWithFrame:CGRectMake(x-5,y+47,56,13)];name.text=@[@"Messages",@"Calendar",@"Photos",@"Camera",@"Music",@"Settings",@"Maps",@"Weather"][i];name.font=[UIFont systemFontOfSize:8];name.textAlignment=NSTextAlignmentCenter;name.textColor=UIColor.whiteColor;name.tag=910;[self.preview addSubview:name];}
  self.dock=[[UIView alloc]initWithFrame:CGRectMake(12,156,w-60,26)];self.dock.backgroundColor=[UIColor colorWithWhite:1 alpha:0.22];self.dock.layer.cornerRadius=15;[self.preview addSubview:self.dock];
@@ -46,7 +48,7 @@
 }
 - (void)loadSaved {NSUserDefaults *d=[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"];self.icons.selectedSegmentIndex=[d objectForKey:@"HomeIconStyle"]?[d integerForKey:@"HomeIconStyle"]:2;self.largeIcons.on=[d boolForKey:@"HomeLargeIcons"];self.labels.on=[d boolForKey:@"HomeHideLabels"];self.dimWallpaper.on=[d boolForKey:@"HomeDimWallpaper"];self.glassWidgets.on=[d boolForKey:@"HomeGlassWidgets"];self.glassLibrary.on=[d boolForKey:@"HomeGlassLibrary"];self.glassDock.on=[d objectForKey:@"HomeGlassDock"]?[d boolForKey:@"HomeGlassDock"]:YES;self.dimAmount.value=[d objectForKey:@"HomeDimAmount"]?[d floatForKey:@"HomeDimAmount"]:0.18;}
 - (void)updatePreview {
- CGFloat dim=self.dimWallpaper.on?self.dimAmount.value:0;self.preview.alpha=1.0-dim*0.45;
+ CGFloat dim=self.dimWallpaper.on?self.dimAmount.value:0;self.preview.alpha=1.0;self.wallpaperDimOverlay.alpha=dim;
  CGFloat scale=self.largeIcons.on?1.12:1.0;
  for(UIView *v in self.preview.subviews){
   if(v.tag==910)v.hidden=self.labels.on;

@@ -39,6 +39,7 @@ static char kFABLEPullSheetControllerKey;
     CGFloat width=MIN(window.bounds.size.width-16.0,420.0);
     CGFloat height=224.0;
     self.sheet=[[FABLEGlassSurface alloc] initWithFrame:CGRectMake((window.bounds.size.width-width)/2.0,window.bounds.size.height+18.0,width,height)];
+    self.sheet.overrideUserInterfaceStyle=UIUserInterfaceStyleDark;
     self.sheet.cornerRadius=28.0;
     self.sheet.tintColor=[UIColor colorWithWhite:0.10 alpha:0.72];
     self.sheet.highlightOpacity=0.14;

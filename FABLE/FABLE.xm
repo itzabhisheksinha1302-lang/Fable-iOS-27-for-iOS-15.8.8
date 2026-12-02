@@ -121,7 +121,7 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
     if (![imageView isKindOfClass:UIView.class]) imageView = FABLEFindIconImageView(iconView);
     if (!imageView) return;
 
-    imageView.transform = CGAffineTransformMakeScale(large ? 1.06 : 1.0, large ? 1.06 : 1.0);
+    imageView.transform = CGAffineTransformMakeScale(large ? 1.04 : 1.0, large ? 1.04 : 1.0);
     UIView *overlay = [imageView viewWithTag:0xFAB127];
     if (style == 1 || style == 2 || style == 3) {
         if (!overlay) {
@@ -133,11 +133,11 @@ static void FABLEApplyIconPreferences(UIView *iconView) {
         }
         overlay.hidden = NO;
         overlay.layer.cornerRadius = 14.0;
-        overlay.layer.borderWidth = style == 2 ? 0.7 : 0.45;
-        overlay.layer.borderColor = [UIColor colorWithWhite:1 alpha:(style == 2 ? 0.62 : 0.28)].CGColor;
-        if (style == 1) overlay.backgroundColor = [UIColor colorWithRed:0.20 green:0.48 blue:0.96 alpha:0.28];
-        else if (style == 2) overlay.backgroundColor = [UIColor colorWithWhite:1 alpha:0.12];
-        else overlay.backgroundColor = [UIColor colorWithWhite:0.02 alpha:0.48];
+        overlay.layer.borderWidth = style == 2 ? 0.45 : 0.35;
+        overlay.layer.borderColor = [UIColor colorWithWhite:1 alpha:(style == 2 ? 0.24 : 0.18)].CGColor;
+        if (style == 1) overlay.backgroundColor = [UIColor colorWithRed:0.20 green:0.43 blue:0.78 alpha:0.18];
+        else if (style == 2) overlay.backgroundColor = [UIColor colorWithWhite:1 alpha:0.065];
+        else overlay.backgroundColor = [UIColor colorWithWhite:0.02 alpha:0.34];
         imageView.layer.cornerRadius = 14.0;
         imageView.clipsToBounds = YES;
     } else {

@@ -129,20 +129,21 @@ static void FABLEApplyKeyboardGlass(UIWindow *window) {
     NSInteger lensTag=0xFAB130;
     UIView *lens=[button viewWithTag:lensTag];
     [lens removeFromSuperview];
-    CGFloat diameter=MIN(42.0,MAX(28.0,MIN(button.bounds.size.width,button.bounds.size.height)*0.72));
-    lens=[[UIView alloc] initWithFrame:CGRectMake((button.bounds.size.width-diameter)/2.0,(button.bounds.size.height-diameter)/2.0,diameter,diameter)];
+    CGFloat lensWidth=MIN(46.0,MAX(34.0,button.bounds.size.width-4.0));
+    CGFloat lensHeight=MIN(30.0,MAX(24.0,button.bounds.size.height-4.0));
+    lens=[[UIView alloc] initWithFrame:CGRectMake((button.bounds.size.width-lensWidth)/2.0,(button.bounds.size.height-lensHeight)/2.0,lensWidth,lensHeight)];
     lens.tag=lensTag;
     lens.userInteractionEnabled=NO;
     lens.backgroundColor=[UIColor colorWithWhite:1 alpha:0.10];
-    lens.layer.cornerRadius=diameter/2.0;
+    lens.layer.cornerRadius=lensHeight/2.0;
     lens.layer.borderWidth=0.45;
     lens.layer.borderColor=[UIColor colorWithWhite:1 alpha:0.20].CGColor;
     [button addSubview:lens];
     lens.alpha=0.75;
-    lens.transform=CGAffineTransformMakeScale(0.72,0.72);
+    lens.transform=CGAffineTransformMakeScale(0.94,0.94);
     [UIView animateWithDuration:0.34 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
         lens.alpha=0.0;
-        lens.transform=CGAffineTransformMakeScale(1.42,1.42);
+        lens.transform=CGAffineTransformMakeScale(1.10,1.10);
     } completion:^(BOOL finished) {
         [lens removeFromSuperview];
     }];
