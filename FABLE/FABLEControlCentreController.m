@@ -21,7 +21,7 @@
   UIView *p=[[UIView alloc]initWithFrame:CGRectMake(page*(w-24),0,w-24,h-128)];[self.pages addSubview:p];
   for(int j=0;j<6;j++){int idx=page*6+j;CGFloat bw=(w-48)/2.0,bh=76,x=8+(j%2)*(bw+8),y=8+(j/2)*84;
    FABLEGlassSurface *tile=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake(x,y,bw,bh)];tile.cornerRadius=20;tile.tintColor=[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];[p addSubview:tile]; tile.tag=1200+idx;
-   UIImageView *iv=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[idx]]];iv.frame=CGRectMake(14,12,22,22);iv.tintColor=[UIColor systemBlueColor];[tile addSubview:iv];
+   UIImageView *iv=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[idx]]];iv.frame=CGRectMake(14,12,22,22);iv.tintColor=[UIColor systemBlueColor];iv.tag=1300+idx;[tile addSubview:iv];
    UILabel *l=[[UILabel alloc]initWithFrame:CGRectMake(14,43,bw-22,18)];l.text=names[idx];l.font=[UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];l.textColor=UIColor.labelColor;[tile addSubview:l];
    UIButton *tap=[UIButton buttonWithType:UIButtonTypeCustom]; tap.frame=tile.bounds; tap.tag=idx; tap.backgroundColor=UIColor.clearColor; [tap addTarget:self action:@selector(togglePreviewTile:) forControlEvents:UIControlEventTouchUpInside]; [tile addSubview:tap];
    NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"]; BOOL active=[prefs boolForKey:[NSString stringWithFormat:@"ControlTile_%d",idx]]; if(active){tile.tintColor=[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28];[tile applyMaterial];iv.tintColor=UIColor.systemBlueColor;}
@@ -38,7 +38,7 @@
     NSString *key=[NSString stringWithFormat:@"ControlTile_%ld",(long)index];
     BOOL active=![prefs boolForKey:key]; [prefs setBool:active forKey:key]; [prefs synchronize];
     FABLEGlassSurface *tile=(FABLEGlassSurface *)[self.pages viewWithTag:1200+index];
-    if(tile){tile.tintColor=active?[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28]:[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];}
+    if(tile){tile.tintColor=active?[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28]:[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];UIImageView *icon=(UIImageView *)[tile viewWithTag:1300+index];icon.tintColor=active?UIColor.systemBlueColor:UIColor.secondaryLabelColor;}
 }
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {if(object==self.pages){CGFloat page=self.pages.contentOffset.x/MAX(1,self.pages.bounds.size.width);self.pageControl.currentPage=(NSInteger)round(page);}}
 - (void)addPage {if(self.pageCount>=5)return;CGFloat w=self.pages.bounds.size.width;UIView *p=[[UIView alloc]initWithFrame:CGRectMake(self.pageCount*w,0,w,self.pages.bounds.size.height)];[self.pages addSubview:p];UILabel *hint=[[UILabel alloc]initWithFrame:CGRectMake(12,30,w-24,60)];hint.text=@"New control page\nAdd your preferred controls here.";hint.textAlignment=NSTextAlignmentCenter;hint.numberOfLines=2;hint.textColor=UIColor.secondaryLabelColor;[p addSubview:hint];self.pageCount++;self.pages.contentSize=CGSizeMake(w*self.pageCount,self.pages.bounds.size.height);self.pageControl.numberOfPages=self.pageCount;[self.pages setContentOffset:CGPointMake((self.pageCount-1)*w,0) animated:YES];}
