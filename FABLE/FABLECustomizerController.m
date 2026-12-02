@@ -4,6 +4,7 @@
 #import "FABLEControlCentreController.h"
 #import "FABLEIntelligenceController.h"
 #import "FABLEHomeStudioController.h"
+#import "FABLEDIslandController.h"
 
 static NSString * const kFABLEPrefs = @"com.fable.ios27";
 
@@ -221,6 +222,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [d setBool:self.glassEnabled.on forKey:@"LiquidGlassEnabled"];
     [d setInteger:self.layoutStyle.selectedSegmentIndex forKey:@"ClockLayout"];
     [d synchronize];
+    [[FABLEDIslandController shared] refresh];
     [self closePanel];
 }
 - (void)presentFromWindow:(UIWindow *)window {
