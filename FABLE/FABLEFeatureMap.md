@@ -12,8 +12,8 @@ This map distinguishes reusable UI modules from verified system integrations. A 
 | Gemini interface | Siri-style orb and online Gemini request | Opens from a dedicated glowing orb layered over FABLE’s Dynamic Island; requires user’s own API key and internet |
 | Gemini key storage | iOS Keychain helper | Implemented |
 | Dynamic Island | Software capsule with a pulsing Liquid Glass-style Siri orb button, Now Playing metadata with album artwork, torch/charging status, expandable previous/play-pause/next controls, persistent live countdown timer | SpringBoard overlay; Siri orb opens the Gemini assistant; music controls use the system music player; countdown end time is saved and restored after SpringBoard restarts; Live Activities integration pending |
-| Native app tab bars | UITabBar appearance hook with original-style restoration when disabled | Experimental for selected Apple apps |
-| App alert appearance | UIAlertController corner and border styling | Does not restyle every protected permission prompt |
+| Native app tab bars | UITabBar blur/tint, rounded border, spring tap and lens highlight; independent AppTabBarGlassEnabled setting | Experimental for selected Apple apps; original appearance is restored when disabled |
+| App alert appearance | UIAlertController corner and border styling with independent AppAlertGlassEnabled setting | Does not restyle every protected permission prompt; styling is limited to ordinary app alert controllers |
 | Home Screen icons | Glass overlay, tint modes, large scaling, hide labels | SpringBoard hooks; experimental, device testing pending |
 | Home Screen dock | Glass surface and saved enable preference | SBDockView hook; experimental, device testing pending |
 | Wallpaper dimming | Enable switch and dim level | SBWallpaperEffectView overlay; experimental |

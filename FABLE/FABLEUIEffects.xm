@@ -27,7 +27,8 @@ static void FABLERestoreTabBarAppearance(UITabBar *tabBar) {
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     BOOL enabled=(![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"]);
     BOOL glassEnabled=(![prefs objectForKey:@"LiquidGlassEnabled"] || [prefs boolForKey:@"LiquidGlassEnabled"]);
-    if (!enabled || !glassEnabled) { FABLERestoreTabBarAppearance(self); return; }
+    BOOL appTabBarEnabled=(![prefs objectForKey:@"AppTabBarGlassEnabled"] || [prefs boolForKey:@"AppTabBarGlassEnabled"]);
+    if (!enabled || !glassEnabled || !appTabBarEnabled) { FABLERestoreTabBarAppearance(self); return; }
     if (!objc_getAssociatedObject(self,&kFABLEOriginalTabBarAppearanceKey)) {
         id scrollAppearance=NSNull.null;
         if (@available(iOS 15.0, *)) scrollAppearance=self.scrollEdgeAppearance ?: (id)NSNull.null;
@@ -67,7 +68,8 @@ static void FABLERestoreTabBarAppearance(UITabBar *tabBar) {
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     BOOL enabled=(![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"]);
     BOOL glassEnabled=(![prefs objectForKey:@"LiquidGlassEnabled"] || [prefs boolForKey:@"LiquidGlassEnabled"]);
-    if (!enabled || !glassEnabled) return;
+    BOOL appTabBarEnabled=(![prefs objectForKey:@"AppTabBarGlassEnabled"] || [prefs boolForKey:@"AppTabBarGlassEnabled"]);
+    if (!enabled || !glassEnabled || !appTabBarEnabled) return;
 
     UIView *button=(UIView *)self;
     [UIView animateWithDuration:0.12 delay:0 options:UIViewAnimationOptionBeginFromCurrentState|UIViewAnimationOptionAllowUserInteraction animations:^{
@@ -107,6 +109,7 @@ static void FABLERestoreTabBarAppearance(UITabBar *tabBar) {
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     if ([prefs objectForKey:@"Enabled"] && ![prefs boolForKey:@"Enabled"]) return;
     if ([prefs objectForKey:@"LiquidGlassEnabled"] && ![prefs boolForKey:@"LiquidGlassEnabled"]) return;
+    if ([prefs objectForKey:@"AppAlertGlassEnabled"] && ![prefs boolForKey:@"AppAlertGlassEnabled"]) return;
     if (@available(iOS 13.0, *)) {
         self.view.layer.cornerRadius = 25.0;
         self.view.layer.cornerCurve = kCACornerCurveContinuous;
