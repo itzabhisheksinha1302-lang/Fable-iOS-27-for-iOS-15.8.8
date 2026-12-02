@@ -33,6 +33,13 @@
    FABLEGlassSurface *tile=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake(x,y,bw,bh)];tile.cornerRadius=20;tile.tintColor=[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];[p addSubview:tile]; tile.tag=1200+idx;
    UIImageView *iv=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[idx]]];iv.frame=CGRectMake(14,12,22,22);iv.tintColor=[UIColor systemBlueColor];iv.tag=1300+idx;[tile addSubview:iv];
    UILabel *l=[[UILabel alloc]initWithFrame:CGRectMake(14,40,bw-22,18)];l.text=names[idx];l.font=[UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];l.textColor=UIColor.labelColor;[tile addSubview:l];
+   if (idx==0 || idx==1 || idx==2 || idx==3 || idx==6 || idx==7 || idx==8 || idx==9) {
+    UILabel *hint=[[UILabel alloc]initWithFrame:CGRectMake(14,58,bw-22,12)];
+    hint.text=(idx==7?@"Open Camera":@"Open system control");
+    hint.font=[UIFont systemFontOfSize:8.5 weight:UIFontWeightMedium];
+    hint.textColor=UIColor.secondaryLabelColor;
+    [tile addSubview:hint];
+   }
    if (idx == 10) {
     UISlider *slider=[[UISlider alloc]initWithFrame:CGRectMake(12,59,bw-24,14)];slider.minimumValue=0;slider.maximumValue=1;slider.value=UIScreen.mainScreen.brightness;slider.tag=idx;[slider addTarget:self action:@selector(changeBrightness:) forControlEvents:UIControlEventValueChanged];[tile addSubview:slider];
    } else if (idx == 11) {
@@ -206,6 +213,31 @@
 - (void)togglePreviewTile:(UIButton *)sender {
     NSInteger index=sender.tag;
     if(index==5){[self presentTimerSetup];return;}
+
+    // iOS does not expose public APIs for toggling Wi-Fi, cellular, Airplane Mode,
+    // Bluetooth, Focus, silent mode or screen mirroring from a third-party tweak.
+    // These tiles therefore open the corresponding system destination instead
+    // of displaying a fake on/off state.
+    NSDictionary *settingsURLs=@{
+        @0:@"App-Prefs:root=WIFI",
+        @1:@"App-Prefs:root=MOBILE_DATA_SETTINGS_ID",
+        @2:@"App-Prefs:",
+        @3:@"App-Prefs:root=Bluetooth",
+        @6:@"App-Prefs:root=DO_NOT_DISTURB",
+        @8:@"App-Prefs:",
+        @9:@"App-Prefs:root=Sounds"
+    };
+    if (index==7) {
+        NSURL *cameraURL=[NSURL URLWithString:@"camera://"];
+        if (cameraURL) [UIApplication.sharedApplication openURL:cameraURL options:@{} completionHandler:nil];
+        return;
+    }
+    NSString *destination=settingsURLs[@(index)];
+    if (destination) {
+        NSURL *url=[NSURL URLWithString:destination];
+        if (url) [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+        return;
+    }
     NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     NSString *key=[NSString stringWithFormat:@"ControlTile_%ld",(long)index];
     BOOL active=![prefs boolForKey:key];
