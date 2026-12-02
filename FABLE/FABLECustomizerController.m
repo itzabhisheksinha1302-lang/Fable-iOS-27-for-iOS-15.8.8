@@ -1,0 +1,180 @@
+#import "FABLECustomizerController.h"
+#import "FABLEGlassSurface.h"
+
+static NSString * const kFABLEPrefs = @"com.fable.ios27";
+
+@interface FABLECustomizerController ()
+@property (nonatomic, strong) FABLEGlassSurface *panel;
+@property (nonatomic, strong) UIScrollView *scroll;
+@property (nonatomic, strong) UILabel *previewClock;
+@property (nonatomic, strong) UISlider *clockWidth;
+@property (nonatomic, strong) UISlider *clockHeight;
+@property (nonatomic, strong) UISlider *wallpaperDim;
+@property (nonatomic, strong) UISlider *glassTint;
+@property (nonatomic, strong) UISegmentedControl *iconStyle;
+@property (nonatomic, strong) UISegmentedControl *layoutStyle;
+@property (nonatomic, weak) UIWindow *hostWindow;
+@end
+
+@implementation FABLECustomizerController
++ (instancetype)shared {
+    static FABLECustomizerController *vc;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ vc = [FABLECustomizerController new]; });
+    return vc;
+}
+- (void)loadView {
+    self.view = [[UIView alloc] initWithFrame:UIScreen.mainScreen.bounds];
+    self.view.backgroundColor = [UIColor colorWithWhite:0 alpha:0.24];
+    UIBlurEffect *backdrop = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterialDark];
+    UIVisualEffectView *blur = [[UIVisualEffectView alloc] initWithEffect:backdrop];
+    blur.frame = self.view.bounds;
+    blur.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    [self.view addSubview:blur];
+
+    CGFloat width = MIN(350.0, self.view.bounds.size.width - 28.0);
+    CGFloat height = MIN(570.0, self.view.bounds.size.height - 44.0);
+    self.panel = [[FABLEGlassSurface alloc] initWithFrame:CGRectMake((self.view.bounds.size.width-width)/2.0, (self.view.bounds.size.height-height)/2.0, width, height)];
+    self.panel.cornerRadius = 30;
+    self.panel.tintColor = [UIColor colorWithWhite:0.92 alpha:0.24];
+    self.panel.highlightOpacity = 0.18;
+    [self.panel applyMaterial];
+    [self.view addSubview:self.panel];
+
+    UILabel *heading = [[UILabel alloc] initWithFrame:CGRectMake(22, 18, width-76, 28)];
+    heading.text = @"FABLE Customise";
+    heading.textColor = UIColor.labelColor;
+    heading.font = [UIFont systemFontOfSize:21 weight:UIFontWeightBold];
+    [self.panel addSubview:heading];
+
+    UIButton *close = [UIButton buttonWithType:UIButtonTypeSystem];
+    close.frame = CGRectMake(width-52, 15, 34, 34);
+    [close setImage:[UIImage systemImageNamed:@"xmark.circle.fill"] forState:UIControlStateNormal];
+    close.tintColor = [UIColor secondaryLabelColor];
+    [close addTarget:self action:@selector(closePanel) forControlEvents:UIControlEventTouchUpInside];
+    [self.panel addSubview:close];
+
+    self.scroll = [[UIScrollView alloc] initWithFrame:CGRectMake(0, 60, width, height-120)];
+    self.scroll.alwaysBounceVertical = YES;
+    [self.panel addSubview:self.scroll];
+    CGFloat y = 12;
+    y = [self addSection:@"LOCK SCREEN" y:y];
+    self.previewClock = [[UILabel alloc] initWithFrame:CGRectMake(20,y,width-40,76)];
+    self.previewClock.text = @"9:41";
+    self.previewClock.textAlignment = NSTextAlignmentCenter;
+    self.previewClock.textColor = UIColor.labelColor;
+    self.previewClock.font = [UIFont systemFontOfSize:62 weight:UIFontWeightLight];
+    [self.scroll addSubview:self.previewClock];
+    y += 86;
+    self.clockWidth = [self addSlider:@"Clock width" min:0.65 max:1.35 value:1 y:y];
+    y += 54;
+    self.clockHeight = [self addSlider:@"Clock height" min:0.65 max:1.35 value:1 y:y];
+    y += 62;
+    self.layoutStyle = [[UISegmentedControl alloc] initWithItems:@[@"Long", @"Compact", @"Glass"]];
+    self.layoutStyle.frame = CGRectMake(18,y,width-36,34);
+    self.layoutStyle.selectedSegmentIndex = 0;
+    [self.layoutStyle addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged];
+    [self.scroll addSubview:self.layoutStyle];
+    y += 52;
+    y = [self addSection:@"HOME SCREEN" y:y];
+    self.iconStyle = [[UISegmentedControl alloc] initWithItems:@[@"Normal", @"Tinted", @"Glass", @"Dark"]];
+    self.iconStyle.frame = CGRectMake(18,y,width-36,34);
+    self.iconStyle.selectedSegmentIndex = 2;
+    [self.iconStyle addTarget:self action:@selector(saveSettings) forControlEvents:UIControlEventValueChanged];
+    [self.scroll addSubview:self.iconStyle];
+    y += 48;
+    self.wallpaperDim = [self addSlider:@"Dim wallpaper" min:0 max:0.7 value:0.18 y:y];
+    y += 62;
+    y = [self addSection:@"LIQUID GLASS" y:y];
+    self.glassTint = [self addSlider:@"Glass intensity" min:0.05 max:0.45 value:0.18 y:y];
+    y += 62;
+    UILabel *note = [[UILabel alloc] initWithFrame:CGRectMake(20,y,width-40,38)];
+    note.text = @"Changes are stored as FABLE preferences. System-wide visual hooks are enabled progressively as each module is implemented.";
+    note.numberOfLines = 2;
+    note.font = [UIFont systemFontOfSize:10];
+    note.textColor = UIColor.secondaryLabelColor;
+    [self.scroll addSubview:note];
+    y += 48;
+    self.scroll.contentSize = CGSizeMake(width,y+10);
+
+    UIButton *save = [UIButton buttonWithType:UIButtonTypeSystem];
+    save.frame = CGRectMake(18,height-52,width-36,40);
+    save.backgroundColor = [UIColor colorWithRed:0.12 green:0.48 blue:0.98 alpha:0.94];
+    save.layer.cornerRadius = 15;
+    [save setTitle:@"Save Customisation" forState:UIControlStateNormal];
+    [save setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    save.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
+    [save addTarget:self action:@selector(saveAndClose) forControlEvents:UIControlEventTouchUpInside];
+    [self.panel addSubview:save];
+    [self loadSavedValues];
+}
+- (CGFloat)addSection:(NSString *)title y:(CGFloat)y {
+    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(20,y,300,18)];
+    label.text = title;
+    label.font = [UIFont systemFontOfSize:10 weight:UIFontWeightBold];
+    label.textColor = [UIColor secondaryLabelColor];
+    [self.scroll addSubview:label];
+    return y+26;
+}
+- (UISlider *)addSlider:(NSString *)title min:(float)min max:(float)max value:(float)value y:(CGFloat)y {
+    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(20,y, self.panel.bounds.size.width-40,18)];
+    label.text = title;
+    label.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
+    label.textColor = UIColor.labelColor;
+    [self.scroll addSubview:label];
+    UISlider *slider = [[UISlider alloc] initWithFrame:CGRectMake(18,y+20,self.panel.bounds.size.width-36,25)];
+    slider.minimumValue=min; slider.maximumValue=max; slider.value=value;
+    [slider addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged];
+    [self.scroll addSubview:slider];
+    return slider;
+}
+- (void)loadSavedValues {
+    NSUserDefaults *d = [[NSUserDefaults alloc] initWithSuiteName:kFABLEPrefs];
+    self.clockWidth.value = [d objectForKey:@"ClockWidth"] ? [d floatForKey:@"ClockWidth"] : 1;
+    self.clockHeight.value = [d objectForKey:@"ClockHeight"] ? [d floatForKey:@"ClockHeight"] : 1;
+    self.wallpaperDim.value = [d objectForKey:@"WallpaperDim"] ? [d floatForKey:@"WallpaperDim"] : 0.18;
+    self.glassTint.value = [d objectForKey:@"GlassIntensity"] ? [d floatForKey:@"GlassIntensity"] : 0.18;
+    self.iconStyle.selectedSegmentIndex = [d integerForKey:@"IconStyle"];
+    [self updatePreview];
+}
+- (void)updatePreview {
+    CGFloat scale = self.clockWidth.value;
+    self.previewClock.transform = CGAffineTransformMake(scale,0,0,self.clockHeight.value,0,0);
+    self.previewClock.alpha = 1.0 - self.wallpaperDim.value * 0.35;
+    self.panel.tintColor = [UIColor colorWithWhite:0.92 alpha:self.glassTint.value];
+    [self.panel applyMaterial];
+}
+- (void)saveSettings {
+    NSUserDefaults *d = [[NSUserDefaults alloc] initWithSuiteName:kFABLEPrefs];
+    [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"IconStyle"];
+    [d synchronize];
+}
+- (void)saveAndClose {
+    NSUserDefaults *d = [[NSUserDefaults alloc] initWithSuiteName:kFABLEPrefs];
+    [d setFloat:self.clockWidth.value forKey:@"ClockWidth"];
+    [d setFloat:self.clockHeight.value forKey:@"ClockHeight"];
+    [d setFloat:self.wallpaperDim.value forKey:@"WallpaperDim"];
+    [d setFloat:self.glassTint.value forKey:@"GlassIntensity"];
+    [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"IconStyle"];
+    [d setInteger:self.layoutStyle.selectedSegmentIndex forKey:@"ClockLayout"];
+    [d synchronize];
+    [self closePanel];
+}
+- (void)presentFromWindow:(UIWindow *)window {
+    self.hostWindow = window;
+    if (self.view.superview) return;
+    self.view.frame = window.bounds;
+    [window addSubview:self.view];
+    self.view.alpha = 0;
+    self.panel.transform = CGAffineTransformMakeScale(0.94,0.94);
+    [UIView animateWithDuration:0.32 delay:0 usingSpringWithDamping:0.82 initialSpringVelocity:0.3 options:UIViewAnimationOptionCurveEaseOut animations:^{
+        self.view.alpha = 1;
+        self.panel.transform = CGAffineTransformIdentity;
+    } completion:nil];
+}
+- (void)closePanel {
+    [UIView animateWithDuration:0.2 animations:^{ self.view.alpha=0; } completion:^(BOOL finished) {
+        [self.view removeFromSuperview];
+    }];
+}
+@end
