@@ -1,13 +1,48 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 
+static char kFABLEOriginalTabBarAppearanceKey;
+
+static void FABLERestoreTabBarAppearance(UITabBar *tabBar) {
+    NSDictionary *original=objc_getAssociatedObject(tabBar,&kFABLEOriginalTabBarAppearanceKey);
+    if (!original) return;
+    if (@available(iOS 13.0, *)) {
+        tabBar.standardAppearance=original[@"standardAppearance"];
+        if (@available(iOS 15.0, *)) tabBar.scrollEdgeAppearance=original[@"scrollEdgeAppearance"]==NSNull.null?nil:original[@"scrollEdgeAppearance"];
+    }
+    tabBar.tintColor=original[@"tintColor"]==NSNull.null?nil:original[@"tintColor"];
+    tabBar.unselectedItemTintColor=original[@"unselectedTintColor"]==NSNull.null?nil:original[@"unselectedTintColor"];
+    tabBar.layer.cornerRadius=[original[@"cornerRadius"] doubleValue];
+    tabBar.layer.masksToBounds=[original[@"masksToBounds"] boolValue];
+    tabBar.layer.borderWidth=[original[@"borderWidth"] doubleValue];
+    id border=original[@"borderColor"];
+    tabBar.layer.borderColor=border==NSNull.null?nil:[border CGColor];
+    objc_setAssociatedObject(tabBar,&kFABLEOriginalTabBarAppearanceKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
 %group FABLENativeAppUI
 %hook UITabBar
 - (void)layoutSubviews {
     %orig;
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
-    if ([prefs objectForKey:@"Enabled"] && ![prefs boolForKey:@"Enabled"]) return;
-    if ([prefs objectForKey:@"LiquidGlassEnabled"] && ![prefs boolForKey:@"LiquidGlassEnabled"]) return;
+    BOOL enabled=(![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"]);
+    BOOL glassEnabled=(![prefs objectForKey:@"LiquidGlassEnabled"] || [prefs boolForKey:@"LiquidGlassEnabled"]);
+    if (!enabled || !glassEnabled) { FABLERestoreTabBarAppearance(self); return; }
+    if (!objc_getAssociatedObject(self,&kFABLEOriginalTabBarAppearanceKey)) {
+        id scrollAppearance=NSNull.null;
+        if (@available(iOS 15.0, *)) scrollAppearance=self.scrollEdgeAppearance ?: (id)NSNull.null;
+        NSDictionary *original=@{
+            @"standardAppearance":[self.standardAppearance copy],
+            @"scrollEdgeAppearance":scrollAppearance,
+            @"tintColor":self.tintColor ?: (id)NSNull.null,
+            @"unselectedTintColor":self.unselectedItemTintColor ?: (id)NSNull.null,
+            @"cornerRadius":@(self.layer.cornerRadius),
+            @"masksToBounds":@(self.layer.masksToBounds),
+            @"borderWidth":@(self.layer.borderWidth),
+            @"borderColor":self.layer.borderColor?[UIColor colorWithCGColor:self.layer.borderColor]:(id)NSNull.null
+        };
+        objc_setAssociatedObject(self,&kFABLEOriginalTabBarAppearanceKey,original,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
     if (@available(iOS 13.0, *)) {
         UITabBarAppearance *appearance = [self.standardAppearance copy];
         [appearance configureWithDefaultBackground];
