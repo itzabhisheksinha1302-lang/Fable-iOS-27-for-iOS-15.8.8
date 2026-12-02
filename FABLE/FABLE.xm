@@ -144,7 +144,7 @@ static void FABLEStyleClockLabels(UIView *view, CGFloat size, CGFloat width, CGF
     UIView *dockView = (UIView *)self;
     FABLEGlassSurface *surface = (FABLEGlassSurface *)[dockView viewWithTag:tag];
     BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
-    if (enabled && [prefs boolForKey:@"LiquidGlassEnabled"] && [prefs boolForKey:@"HomeGlassWidgets"]) {
+    if (enabled && [prefs boolForKey:@"LiquidGlassEnabled"] && ([prefs objectForKey:@"HomeGlassDock"] ? [prefs boolForKey:@"HomeGlassDock"] : YES)) {
         if (!surface) {
             surface = [[FABLEGlassSurface alloc] initWithFrame:dockView.bounds];
             surface.tag = tag;
