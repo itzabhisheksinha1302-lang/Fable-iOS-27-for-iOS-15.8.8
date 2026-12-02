@@ -90,7 +90,7 @@
 }
 - (void)save {
     NSUserDefaults *d=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
-    [d setFloat:self.sizeSlider.value forKey:@"LockClockSize"];[d setFloat:self.widthSlider.value forKey:@"LockClockWidth"];[d setFloat:self.heightSlider.value forKey:@"LockClockHeight"];[d setFloat:self.hueSlider.value forKey:@"LockClockHue"];[d setInteger:self.style.selectedSegmentIndex forKey:@"LockClockStyle"];[d setObject:NSStringFromCGRect(self.date.frame) forKey:@"LockDateFrame"];[d setObject:NSStringFromCGRect(self.clock.frame) forKey:@"LockClockFrame"];[d setObject:NSStringFromCGRect(self.widget.frame) forKey:@"LockWidgetFrame"];[d synchronize];[self close];
+    [d setFloat:self.sizeSlider.value forKey:@"LockClockSize"];[d setFloat:self.widthSlider.value forKey:@"LockClockWidth"];[d setFloat:self.heightSlider.value forKey:@"LockClockHeight"];[d setFloat:self.hueSlider.value forKey:@"LockClockHue"];[d setInteger:self.style.selectedSegmentIndex forKey:@"LockClockStyle"];[d setObject:NSStringFromCGRect(self.date.frame) forKey:@"LockDateFrame"];[d setObject:NSStringFromCGRect(self.clock.frame) forKey:@"LockClockFrame"];[d setObject:NSStringFromCGRect(self.widget.frame) forKey:@"LockWidgetFrame"];[d synchronize];[[NSNotificationCenter defaultCenter] postNotificationName:@"com.fable.ios27.preferencesChanged" object:nil];[self close];
 }
 - (void)presentFromWindow:(UIWindow *)window { self.host=window; self.view.frame=window.bounds;[window addSubview:self.view];self.view.alpha=0;[UIView animateWithDuration:0.3 animations:^{self.view.alpha=1;}]; }
 - (void)close {[UIView animateWithDuration:0.2 animations:^{self.view.alpha=0;} completion:^(BOOL f){[self.view removeFromSuperview];}];}
