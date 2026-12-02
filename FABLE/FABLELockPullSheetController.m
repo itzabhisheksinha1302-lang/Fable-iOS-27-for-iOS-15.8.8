@@ -112,6 +112,8 @@ static char kFABLEPullSheetControllerKey;
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
     if (!self.window) return NO;
+    NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    if (([prefs objectForKey:@"Enabled"] && ![prefs boolForKey:@"Enabled"]) || ([prefs objectForKey:@"LockPullSheetEnabled"] && ![prefs boolForKey:@"LockPullSheetEnabled"])) return NO;
     CGPoint point=[touch locationInView:self.window];
     if (self.isOpen) return CGRectContainsPoint(self.sheet.frame,point);
     return point.y>=self.window.bounds.size.height-42.0;
@@ -119,6 +121,8 @@ static char kFABLEPullSheetControllerKey;
 
 - (void)handlePull:(UIPanGestureRecognizer *)gesture {
     if (gesture.state!=UIGestureRecognizerStateEnded) return;
+    NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
+    if (([prefs objectForKey:@"Enabled"] && ![prefs boolForKey:@"Enabled"]) || ([prefs objectForKey:@"LockPullSheetEnabled"] && ![prefs boolForKey:@"LockPullSheetEnabled"])) return;
     CGPoint translation=[gesture translationInView:self.window];
     CGPoint velocity=[gesture velocityInView:self.window];
     if (!self.isOpen && (translation.y < -48.0 || velocity.y < -520.0)) {

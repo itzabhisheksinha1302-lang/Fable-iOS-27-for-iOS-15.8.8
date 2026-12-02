@@ -21,6 +21,7 @@ This map distinguishes reusable UI modules from verified system integrations. A 
 | Lock Screen notifications, widgets and depth effect | Preview concepts only | Native integration pending |
 | Custom Control Centre controls | User-addable Torch, Timer, Brightness and Volume tiles on persistent extra pages; Torch/Timer can use large rectangle, small circle or small square layouts; slider controls use wide tiles; page capacity is checked before saving so controls cannot silently overflow the grid | Implemented in FABLE's custom panel; arbitrary resizing and native Control Centre integration pending |
 | iPhone X gesture navigation | Bottom-edge swipe-up requests the native app switcher; swipe-down requests dismissal; visible home-indicator-style bar and an enable switch in FABLE Customise | Uses guarded private SpringBoard selectors and is experimental; device testing required; keyboard replacement remains pending |
+| Expanded FABLE Customise settings | Added toggles for Dynamic Island, Lock Screen pull sheet, Control Centre glass, large icons, hidden labels and glass dock; preferences are loaded and saved in the shared domain | Opens from FABLE island long-press; still a modal customiser, not a native Settings.app preference pane |
 | Full Settings preference pane | Not implemented | Pending |
 
 ## Gemini

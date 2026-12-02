@@ -278,6 +278,7 @@ static void FABLEStyleClockLabels(UIView *view, CGFloat size, CGFloat width, CGF
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     BOOL enabled = ![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"];
     BOOL glass = ![prefs objectForKey:@"LiquidGlassEnabled"] || [prefs boolForKey:@"LiquidGlassEnabled"];
+    if ([prefs objectForKey:@"ControlCentreGlassEnabled"]) glass = [prefs boolForKey:@"ControlCentreGlassEnabled"];
     UIView *container = (UIView *)self;
     UIView *material = [container viewWithTag:kFABLECCGlassTag];
 
