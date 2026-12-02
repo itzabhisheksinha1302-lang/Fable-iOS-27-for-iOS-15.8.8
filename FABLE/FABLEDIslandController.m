@@ -158,6 +158,7 @@
     self.pill.tintColor = [UIColor colorWithWhite:0.08 alpha:0.78];
     self.pill.highlightOpacity = 0.10;
     [self.pill applyMaterial];
+    self.pill.clipsToBounds=NO; // Let the Siri orb glow beyond the capsule edge.
     [self.window.rootViewController.view addSubview:self.pill];
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(showCurrentMedia)];
     tap.cancelsTouchesInView = NO;
@@ -182,7 +183,7 @@
     [self.assistantOrb.layer addSublayer:assistantGlow];
     [self.pill addSubview:self.assistantOrb];
     self.assistantOrbButton=[UIButton buttonWithType:UIButtonTypeCustom];
-    self.assistantOrbButton.frame=self.assistantOrb.frame;
+    self.assistantOrbButton.frame=CGRectMake((width-30.0)/2.0,0.0,30.0,30.0);
     self.assistantOrbButton.accessibilityLabel=@"Open FABLE Intelligence";
     [self.assistantOrbButton addTarget:self action:@selector(openIntelligence) forControlEvents:UIControlEventTouchUpInside];
     [self.pill addSubview:self.assistantOrbButton];
