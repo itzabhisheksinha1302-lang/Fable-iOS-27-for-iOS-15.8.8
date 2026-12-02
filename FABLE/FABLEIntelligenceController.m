@@ -7,6 +7,7 @@
 @property(nonatomic,strong) FABLEGlassSurface *panel;
 @property(nonatomic,strong) UIView *orb;
 @property(nonatomic,strong) UILabel *response;
+@property(nonatomic,strong) UILabel *stateLabel;
 @property(nonatomic,strong) UIScrollView *responseScroll;
 @property(nonatomic,strong) UITextField *prompt;
 @property(nonatomic,strong) UITextField *keyField;
@@ -24,6 +25,7 @@
 
 - (void)loadView {
     self.view=[[UIView alloc] initWithFrame:UIScreen.mainScreen.bounds];
+    self.view.overrideUserInterfaceStyle=UIUserInterfaceStyleDark;
     self.view.backgroundColor=[UIColor colorWithWhite:0 alpha:0.38];
 
     CGFloat w=MIN(350,self.view.bounds.size.width-24);
@@ -84,12 +86,12 @@
     [self.orb addSubview:orbHighlight];
     [self.panel addSubview:self.orb];
 
-    UILabel *state=[[UILabel alloc] initWithFrame:CGRectMake(20,184,w-40,18)];
-    state.text=@"Ready when you are";
-    state.font=[UIFont systemFontOfSize:11 weight:UIFontWeightMedium];
-    state.textColor=[UIColor colorWithWhite:1 alpha:0.58];
-    state.textAlignment=NSTextAlignmentCenter;
-    [self.panel addSubview:state];
+    self.stateLabel=[[UILabel alloc] initWithFrame:CGRectMake(20,184,w-40,18)];
+    self.stateLabel.text=@"Ready when you are";
+    self.stateLabel.font=[UIFont systemFontOfSize:11 weight:UIFontWeightMedium];
+    self.stateLabel.textColor=[UIColor colorWithWhite:1 alpha:0.58];
+    self.stateLabel.textAlignment=NSTextAlignmentCenter;
+    [self.panel addSubview:self.stateLabel];
 
     self.responseScroll=[[UIScrollView alloc] initWithFrame:CGRectMake(18,211,w-36,126)];
     self.responseScroll.backgroundColor=[UIColor colorWithWhite:0 alpha:0.16];
@@ -178,6 +180,7 @@
     NSString *key=self.keyField.text?:@"";
     [FABLEKeyStore saveGeminiKey:key];
     self.keyField.text=@"";
+    self.stateLabel.text=@"Connected";
     [self setResponseText:@"API key saved in the device Keychain. Online replies need an internet connection."];
 }
 
@@ -187,6 +190,7 @@
     if(key.length==0){[self setResponseText:@"Add your Gemini API key first."];return;}
     if(prompt.length==0)return;
     self.send.enabled=NO;
+    self.stateLabel.text=@"Thinking";
     [self setResponseText:@"Thinking…"];
     NSURL *url=[NSURL URLWithString:@"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"];
     NSDictionary *body=@{@"contents":@[@{@"parts":@[@{@"text":prompt}]}]};
@@ -199,6 +203,7 @@
     [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data,NSURLResponse *response,NSError *error){
         dispatch_async(dispatch_get_main_queue(), ^{
             self.send.enabled=YES;
+            self.stateLabel.text=@"Ready";
             if(error){[self setResponseText:[NSString stringWithFormat:@"Network error: %@",error.localizedDescription]];return;}
             NSDictionary *json=data?[NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:nil]:nil;
             NSArray *candidates=[json[@"candidates"] isKindOfClass:NSArray.class]?json[@"candidates"]:nil;
