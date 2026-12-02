@@ -4,7 +4,7 @@ A rootless jailbreak tweak project aiming to recreate selected iOS 27-style syst
 
 ## Current status
 
-The project now includes a first interactive customisation panel, a reusable UIKit blur-material surface, persistent customisation preferences, and an early Dynamic Island simulation shell. It is still an early development build: it has not been compiled or tested on an iPhone 6s, and it is not a finished or released Debian package.
+The source now contains reusable UIKit blur materials; a main customiser; Lock Screen and Home Screen preview studios; a paged Control Centre preview; a Siri-style orb with a Gemini network client and Keychain key storage; a compact software-island UI; and experimental tab-bar/alert styling hooks for selected Apple apps. This is still an early development source package: it has not been compiled or tested on an iPhone 6s, and no tested Debian package has been released.
 
 ## Build environment
 
@@ -38,7 +38,7 @@ The package should be generated under .theos/packages/.
 - iOS 15 does not provide newer Lock Screen widget/editor or Live Activities APIs. FABLE needs custom compatible UI and carefully scoped SpringBoard integration.
 - Long-press the simulated Island to open the current FABLE customiser. It includes preview controls for clock width, height and colour, clock layout, icon appearance, wallpaper dimming and glass intensity. These values are currently saved as preferences; most are not yet connected to system-wide SpringBoard rendering.
 - The current Island controller is a visual starting point. It does not yet read Now Playing metadata, timer state, torch state, charging state or notification events.
-- A convincing glass surface requires real backdrop blur, translucency, edge highlights and material response. Blur must be used selectively because the iPhone 6s has limited memory and GPU resources.
+- Glass panels use UIKit's actual UIBlurEffect backdrop material plus tint and edge highlights. This is genuine system blur, but it is not Apple's proprietary future iOS 27 material implementation. Blur must be used selectively because the iPhone 6s has limited memory and GPU resources.
 - Private SpringBoard APIs are version-sensitive. Every hook must be validated on the target iOS build before release.
 
 ## Recovery
