@@ -7,10 +7,10 @@ This map distinguishes reusable UI modules from verified system integrations. A 
 | Glass material helper | UIKit blur, tint and highlight surface | Used by FABLE panels |
 | Main customiser | Preferences and editing controls | Opens from the software island |
 | Lock Screen Studio | Draggable clock/date/widget preview, draggable notification stack, adjustable clock size/width/height/colour, Classic/Glass/Bold native clock styling and saved layout | Long-press on native Lock Screen date/clock view opens the editor; native notification/widget replacement and wallpaper depth segmentation remain pending; hook needs device testing |
-| Control Centre Studio | Paged preview, add-page UI, saved tile states, live screen-brightness slider and system volume slider | Native Control Centre integration pending; Torch tile can toggle LED; brightness and volume controls use public UIKit/MediaPlayer APIs; remaining tiles are previews |
+| Control Centre Studio | Paged preview with persistent page count; extra pages support user-added Torch, Timer, Brightness and Volume controls; page control selections persist; built-in brightness and volume sliders | Native Control Centre integration pending; torch, timer, brightness and volume use public APIs; Wi-Fi, cellular, airplane, Bluetooth, Focus, camera and mirroring tiles remain previews |
 | Gemini interface | Siri-style orb and online Gemini request | Requires user's own API key and internet |
 | Gemini key storage | iOS Keychain helper | Implemented |
-| Dynamic Island | Software capsule, Now Playing metadata, torch/charging status, expandable music panel with play/pause control | SpringBoard overlay; playback control uses system music player; timers and Live Activities pending |
+| Dynamic Island | Software capsule, Now Playing metadata with album artwork, torch/charging status, expandable previous/play-pause/next controls, persistent live countdown timer | SpringBoard overlay; music controls use the system music player; countdown end time is saved and restored after SpringBoard restarts; Live Activities integration pending |
 | Native app tab bars | UITabBar appearance hook | Experimental for selected Apple apps |
 | App alert appearance | UIAlertController corner and border styling | Does not restyle every protected permission prompt |
 | Home Screen icons | Glass overlay, tint modes, large scaling, hide labels | SpringBoard hooks; experimental, device testing pending |
@@ -18,7 +18,7 @@ This map distinguishes reusable UI modules from verified system integrations. A 
 | Wallpaper dimming | Enable switch and dim level | SBWallpaperEffectView overlay; experimental |
 | Home Screen widgets and App Library | Studio preview controls | Native integration pending |
 | Lock Screen notifications, widgets and depth effect | Preview concepts only | Native integration pending |
-| Resizable/custom Control Centre controls | Not implemented | Pending |
+| Custom Control Centre controls | User-addable Torch, Timer, Brightness and Volume tiles on persistent extra pages | Implemented in FABLE's custom panel; tile resizing and native Control Centre integration pending |
 | iPhone X gesture navigation and keyboard replacement | Not implemented | Pending |
 | Full Settings preference pane | Not implemented | Pending |
 
