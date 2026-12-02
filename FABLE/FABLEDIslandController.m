@@ -127,7 +127,11 @@
 }
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
     UIView *v=touch.view;
-    return !(v==self.assistantOrbButton || [v isDescendantOfView:self.assistantOrbButton]);
+    NSArray *controls=@[self.assistantOrbButton ?: [UIView new],self.playPauseButton ?: [UIView new],self.previousButton ?: [UIView new],self.nextButton ?: [UIView new]];
+    for (UIView *control in controls) {
+        if (v==control || [v isDescendantOfView:control]) return NO;
+    }
+    return YES;
 }
 - (void)openCustomizer:(UILongPressGestureRecognizer *)gesture {
     if (gesture.state == UIGestureRecognizerStateBegan) [[FABLECustomizerController shared] presentFromWindow:self.window];
@@ -209,17 +213,20 @@
     self.playPauseButton.tintColor = UIColor.whiteColor;
     self.playPauseButton.backgroundColor = [UIColor colorWithWhite:1 alpha:0.12];
     self.playPauseButton.layer.cornerRadius = 15;
+    self.playPauseButton.accessibilityLabel = @"Play or pause";
     self.playPauseButton.alpha = 0;
     [self.playPauseButton addTarget:self action:@selector(togglePlayback) forControlEvents:UIControlEventTouchUpInside];
     [self.pill addSubview:self.playPauseButton];
     self.previousButton = [UIButton buttonWithType:UIButtonTypeSystem];
     self.previousButton.tintColor = UIColor.whiteColor;
+    self.previousButton.accessibilityLabel = @"Previous track";
     [self.previousButton setImage:[UIImage systemImageNamed:@"backward.fill"] forState:UIControlStateNormal];
     [self.previousButton addTarget:self action:@selector(skipPrevious) forControlEvents:UIControlEventTouchUpInside];
     self.previousButton.alpha = 0;
     [self.pill addSubview:self.previousButton];
     self.nextButton = [UIButton buttonWithType:UIButtonTypeSystem];
     self.nextButton.tintColor = UIColor.whiteColor;
+    self.nextButton.accessibilityLabel = @"Next track";
     [self.nextButton setImage:[UIImage systemImageNamed:@"forward.fill"] forState:UIControlStateNormal];
     [self.nextButton addTarget:self action:@selector(skipNext) forControlEvents:UIControlEventTouchUpInside];
     self.nextButton.alpha = 0;
