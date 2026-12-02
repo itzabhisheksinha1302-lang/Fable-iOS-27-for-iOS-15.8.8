@@ -108,7 +108,7 @@ static void FABLERestoreAlertAppearance(UIView *view) {
     NSDictionary *original=objc_getAssociatedObject(view,&kFABLEOriginalAlertAppearanceKey);
     if (!original) return;
     view.layer.cornerRadius=[original[@"cornerRadius"] doubleValue];
-    if (@available(iOS 13.0, *)) view.layer.cornerCurve=(CACornerCurve)[original[@"cornerCurve"] integerValue];
+    if (@available(iOS 13.0, *)) view.layer.cornerCurve=(NSInteger)[original[@"cornerCurve"] integerValue];
     view.layer.borderWidth=[original[@"borderWidth"] doubleValue];
     id border=original[@"borderColor"];
     view.layer.borderColor=border==NSNull.null?nil:[border CGColor];
