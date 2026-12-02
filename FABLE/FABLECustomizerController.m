@@ -170,7 +170,7 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     self.clockHue.value = [d objectForKey:@"ClockHue"] ? [d floatForKey:@"ClockHue"] : 0.58;
     self.wallpaperDim.value = [d objectForKey:@"WallpaperDim"] ? [d floatForKey:@"WallpaperDim"] : 0.18;
     self.glassTint.value = [d objectForKey:@"GlassIntensity"] ? [d floatForKey:@"GlassIntensity"] : 0.18;
-    self.iconStyle.selectedSegmentIndex = [d integerForKey:@"IconStyle"];
+    self.iconStyle.selectedSegmentIndex = [d objectForKey:@"IconStyle"] ? [d integerForKey:@"IconStyle"] : 2;
     [self updatePreview];
 }
 - (void)updatePreview {
