@@ -28,19 +28,19 @@
  self.dock=[[UIView alloc]initWithFrame:CGRectMake(12,156,w-60,26)];self.dock.backgroundColor=[UIColor colorWithWhite:1 alpha:0.22];self.dock.layer.cornerRadius=15;[self.preview addSubview:self.dock];
  CGFloat y=260;
  self.icons=[[UISegmentedControl alloc]initWithItems:@[@"Normal",@"Tinted",@"Glass",@"Dark"]];self.icons.frame=CGRectMake(18,y,w-36,32);[self.icons addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged];[self.panel addSubview:self.icons];y+=42;
- [self addSwitch:@"Large icons" control:&_largeIcons y:&y width:w];
- [self addSwitch:@"Hide icon labels" control:&_labels y:&y width:w];
- [self addSwitch:@"Dim wallpaper" control:&_dimWallpaper y:&y width:w];
- [self addSwitch:@"Liquid Glass widgets" control:&_glassWidgets y:&y width:w];
- [self addSwitch:@"Liquid Glass App Library" control:&_glassLibrary y:&y width:w];
+ self.largeIcons=[self addSwitch:@"Large icons" y:&y width:w];
+ self.labels=[self addSwitch:@"Hide icon labels" y:&y width:w];
+ self.dimWallpaper=[self addSwitch:@"Dim wallpaper" y:&y width:w];
+ self.glassWidgets=[self addSwitch:@"Liquid Glass widgets" y:&y width:w];
+ self.glassLibrary=[self addSwitch:@"Liquid Glass App Library" y:&y width:w];
  UILabel *dim=[[UILabel alloc]initWithFrame:CGRectMake(18,y,w-36,16)];dim.text=@"Wallpaper dim level";dim.font=[UIFont systemFontOfSize:11];dim.textColor=UIColor.labelColor;[self.panel addSubview:dim];y+=18;
  self.dimAmount=[[UISlider alloc]initWithFrame:CGRectMake(14,y,w-28,26)];self.dimAmount.minimumValue=0;self.dimAmount.maximumValue=0.7;self.dimAmount.value=0.18;[self.dimAmount addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged];[self.panel addSubview:self.dimAmount];y+=38;
  UIButton *save=[UIButton buttonWithType:UIButtonTypeSystem];save.frame=CGRectMake(18,h-48,w-36,36);save.backgroundColor=[UIColor colorWithRed:0.12 green:0.48 blue:0.98 alpha:1];save.layer.cornerRadius=14;[save setTitle:@"Save Home Screen settings" forState:UIControlStateNormal];[save setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];[save addTarget:self action:@selector(save) forControlEvents:UIControlEventTouchUpInside];[self.panel addSubview:save];
  [self loadSaved];[self updatePreview];
 }
-- (void)addSwitch:(NSString *)title control:(UISwitch **)control y:(CGFloat *)y width:(CGFloat)w {
+- (UISwitch *)addSwitch:(NSString *)title y:(CGFloat *)y width:(CGFloat)w {
  UILabel *label=[[UILabel alloc]initWithFrame:CGRectMake(20,*y,w-90,28)];label.text=title;label.font=[UIFont systemFontOfSize:12 weight:UIFontWeightMedium];label.textColor=UIColor.labelColor;[self.panel addSubview:label];
- *control=[[UISwitch alloc]initWithFrame:CGRectMake(w-76,*y-2,48,30)];[*control addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged];[self.panel addSubview:*control];*y+=34;
+ UISwitch *toggle=[[UISwitch alloc]initWithFrame:CGRectMake(w-76,*y-2,48,30)];[toggle addTarget:self action:@selector(updatePreview) forControlEvents:UIControlEventValueChanged];[self.panel addSubview:toggle];*y+=34;return toggle;
 }
 - (void)loadSaved {NSUserDefaults *d=[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"];self.icons.selectedSegmentIndex=[d objectForKey:@"HomeIconStyle"]?[d integerForKey:@"HomeIconStyle"]:2;self.largeIcons.on=[d boolForKey:@"HomeLargeIcons"];self.labels.on=[d boolForKey:@"HomeHideLabels"];self.dimWallpaper.on=[d boolForKey:@"HomeDimWallpaper"];self.glassWidgets.on=[d boolForKey:@"HomeGlassWidgets"];self.glassLibrary.on=[d boolForKey:@"HomeGlassLibrary"];self.dimAmount.value=[d objectForKey:@"HomeDimAmount"]?[d floatForKey:@"HomeDimAmount"]:0.18;}
 - (void)updatePreview {
