@@ -12,6 +12,7 @@
 - (void)configureCustomPage:(UIView *)page pageIndex:(NSInteger)pageIndex;
 - (void)buildCustomControl:(NSInteger)type shape:(NSInteger)shape slot:(NSInteger)slot page:(UIView *)page;
 - (void)addCustomControlFromButton:(UIButton *)sender;
+- (void)manageCustomControls:(UIButton *)sender;
 - (void)performCustomControl:(UIButton *)sender;
 - (void)presentTimerSetup;
 @end
@@ -64,11 +65,50 @@
         gridSlot += fullWidth?2:1;
     }
     UIButton *add=[UIButton buttonWithType:UIButtonTypeSystem];
-    add.frame=CGRectMake(12,page.bounds.size.height-48,page.bounds.size.width-24,36);
+    add.frame=CGRectMake(12,page.bounds.size.height-48,(page.bounds.size.width-36)/2.0,36);
     [add setTitle:@"＋ Add control" forState:UIControlStateNormal];
     add.tag=pageIndex;
     [add addTarget:self action:@selector(addCustomControlFromButton:) forControlEvents:UIControlEventTouchUpInside];
     [page addSubview:add];
+
+    UIButton *manage=[UIButton buttonWithType:UIButtonTypeSystem];
+    manage.frame=CGRectMake(page.bounds.size.width/2.0+6,page.bounds.size.height-48,(page.bounds.size.width-36)/2.0,36);
+    [manage setTitle:@"Manage" forState:UIControlStateNormal];
+    manage.tag=pageIndex;
+    [manage addTarget:self action:@selector(manageCustomControls:) forControlEvents:UIControlEventTouchUpInside];
+    [page addSubview:manage];
+}
+- (void)manageCustomControls:(UIButton *)sender {
+    NSInteger pageIndex=sender.tag;
+    NSString *key=[NSString stringWithFormat:@"CustomControls_%ld",(long)pageIndex];
+    NSUserDefaults *prefs=[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"];
+    NSMutableArray *saved=[[prefs arrayForKey:key] mutableCopy] ?: [NSMutableArray array];
+    if(saved.count==0) {
+        UIAlertController *empty=[UIAlertController alertControllerWithTitle:@"No custom controls" message:@"Add Torch, Timer, Brightness or Volume to this page first." preferredStyle:UIAlertControllerStyleAlert];
+        [empty addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        [self.host.rootViewController presentViewController:empty animated:YES completion:nil];
+        return;
+    }
+    UIAlertController *manager=[UIAlertController alertControllerWithTitle:@"Manage controls" message:@"Choose a control to remove from this page." preferredStyle:UIAlertControllerStyleActionSheet];
+    NSArray *names=@[@"Torch",@"Timer",@"Brightness",@"Volume"];
+    for(NSUInteger index=0;index<saved.count;index++) {
+        id item=saved[index];
+        NSInteger type=[item isKindOfClass:NSDictionary.class]?[item[@"type"] integerValue]:[item integerValue];
+        NSInteger shape=[item isKindOfClass:NSDictionary.class]?[item[@"shape"] integerValue]:0;
+        NSString *shapeName=shape==1?@"Circle":(shape==2?@"Square":@"Rectangle");
+        NSString *name=[NSString stringWithFormat:@"Remove %@ · %@",names[MIN(MAX(type,0),3)],shapeName];
+        [manager addAction:[UIAlertAction actionWithTitle:name style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+            [saved removeObjectAtIndex:index];
+            [prefs setObject:saved forKey:key];
+            UIView *page=[self.pages viewWithTag:2000+pageIndex];
+            [page.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
+            [self configureCustomPage:page pageIndex:pageIndex];
+        }]];
+    }
+    [manager addAction:[UIAlertAction actionWithTitle:@"Done" style:UIAlertActionStyleCancel handler:nil]];
+    manager.popoverPresentationController.sourceView=sender;
+    manager.popoverPresentationController.sourceRect=sender.bounds;
+    [self.host.rootViewController presentViewController:manager animated:YES completion:nil];
 }
 - (void)buildCustomControl:(NSInteger)type shape:(NSInteger)shape slot:(NSInteger)slot page:(UIView *)page {
     if(slot>=6 || type<0 || type>3) return;

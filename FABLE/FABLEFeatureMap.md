@@ -7,7 +7,7 @@ This map distinguishes reusable UI modules from verified system integrations. A 
 | Glass material helper | UIKit blur, tint and highlight surface | Used by FABLE panels |
 | Main customiser | Preferences and editing controls | Opens from the software island |
 | Lock Screen Studio | Draggable clock/date/widget preview, draggable and pinch-resizable notification stack, adjustable clock size/width/height/colour, Classic/Glass/Bold native clock styling, saved layout and original-style restoration when FABLE is disabled | Long-press on native Lock Screen date/clock view opens the editor; native notification/widget replacement and wallpaper depth segmentation remain pending; hook needs device testing |
-| Control Centre Studio | Paged preview with persistent page count; extra pages support user-added Torch, Timer, Brightness and Volume controls; page control selections persist; built-in brightness and volume sliders | Native Control Centre integration pending; torch, timer, brightness and volume use public APIs; Wi-Fi, cellular, airplane, Bluetooth, Focus, camera and mirroring tiles remain previews |
+| Control Centre Studio | Paged preview with persistent page count; extra pages support user-added Torch, Timer, Brightness and Volume controls; controls can be added and removed; tile shape and layout persist; built-in brightness and volume sliders | Native module-container glass styling hook added but experimental; not a full replacement of the system Control Centre; Wi-Fi, cellular, airplane, Bluetooth, Focus, camera and mirroring tiles remain previews |
 | Gemini interface | Siri-style orb and online Gemini request | Opens from a dedicated glowing orb layered over FABLE’s Dynamic Island; requires user’s own API key and internet |
 | Gemini key storage | iOS Keychain helper | Implemented |
 | Dynamic Island | Software capsule with a pulsing Liquid Glass-style Siri orb button, Now Playing metadata with album artwork, torch/charging status, expandable previous/play-pause/next controls, persistent live countdown timer | SpringBoard overlay; Siri orb opens the Gemini assistant; music controls use the system music player; countdown end time is saved and restored after SpringBoard restarts; Live Activities integration pending |
@@ -19,7 +19,7 @@ This map distinguishes reusable UI modules from verified system integrations. A 
 | Home Screen widgets and App Library | Studio preview controls | Native integration pending |
 | Lock Screen notifications, widgets and depth effect | Preview concepts only | Native integration pending |
 | Custom Control Centre controls | User-addable Torch, Timer, Brightness and Volume tiles on persistent extra pages; Torch/Timer can use large rectangle, small circle or small square layouts; slider controls use wide tiles; page capacity is checked before saving so controls cannot silently overflow the grid | Implemented in FABLE's custom panel; arbitrary resizing and native Control Centre integration pending |
-| iPhone X gesture navigation and keyboard replacement | Not implemented | Pending |
+| iPhone X gesture navigation | Bottom-edge swipe-up requests the native app switcher; swipe-down requests dismissal; visible home-indicator-style bar and an enable switch in FABLE Customise | Uses guarded private SpringBoard selectors and is experimental; device testing required; keyboard replacement remains pending |
 | Full Settings preference pane | Not implemented | Pending |
 
 ## Gemini

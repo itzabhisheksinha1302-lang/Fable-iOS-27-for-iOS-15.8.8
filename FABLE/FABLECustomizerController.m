@@ -229,7 +229,6 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     [d setBool:self.masterEnabled.on forKey:@"Enabled"];
     [d setBool:self.glassEnabled.on forKey:@"LiquidGlassEnabled"];
     [d setBool:self.gestureEnabled.on forKey:@"GestureNavigationEnabled"];
-    [d setBool:self.gestureEnabled.on forKey:@"GestureNavigationEnabled"];
     [d synchronize];
     [[NSNotificationCenter defaultCenter] postNotificationName:@"com.fable.ios27.preferencesChanged" object:nil];
     [[FABLEDIslandController shared] refresh];
