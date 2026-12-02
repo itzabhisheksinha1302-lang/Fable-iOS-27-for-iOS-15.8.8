@@ -2,6 +2,7 @@
 #import <objc/runtime.h>
 
 static char kFABLEOriginalTabBarAppearanceKey;
+static char kFABLEOriginalAlertAppearanceKey;
 
 static void FABLERestoreTabBarAppearance(UITabBar *tabBar) {
     NSDictionary *original=objc_getAssociatedObject(tabBar,&kFABLEOriginalTabBarAppearanceKey);
@@ -103,13 +104,38 @@ static void FABLERestoreTabBarAppearance(UITabBar *tabBar) {
 }
 %end
 
+static void FABLERestoreAlertAppearance(UIView *view) {
+    NSDictionary *original=objc_getAssociatedObject(view,&kFABLEOriginalAlertAppearanceKey);
+    if (!original) return;
+    view.layer.cornerRadius=[original[@"cornerRadius"] doubleValue];
+    if (@available(iOS 13.0, *)) view.layer.cornerCurve=(CACornerCurve)[original[@"cornerCurve"] integerValue];
+    view.layer.borderWidth=[original[@"borderWidth"] doubleValue];
+    id border=original[@"borderColor"];
+    view.layer.borderColor=border==NSNull.null?nil:[border CGColor];
+    view.clipsToBounds=[original[@"clipsToBounds"] boolValue];
+    objc_setAssociatedObject(view,&kFABLEOriginalAlertAppearanceKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
 %hook UIAlertController
 - (void)viewDidLayoutSubviews {
     %orig;
     NSUserDefaults *prefs = [[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
-    if ([prefs objectForKey:@"Enabled"] && ![prefs boolForKey:@"Enabled"]) return;
-    if ([prefs objectForKey:@"LiquidGlassEnabled"] && ![prefs boolForKey:@"LiquidGlassEnabled"]) return;
-    if ([prefs objectForKey:@"AppAlertGlassEnabled"] && ![prefs boolForKey:@"AppAlertGlassEnabled"]) return;
+    BOOL enabled=(![prefs objectForKey:@"Enabled"] || [prefs boolForKey:@"Enabled"]);
+    BOOL glassEnabled=(![prefs objectForKey:@"LiquidGlassEnabled"] || [prefs boolForKey:@"LiquidGlassEnabled"]);
+    BOOL appAlertsEnabled=(![prefs objectForKey:@"AppAlertGlassEnabled"] || [prefs boolForKey:@"AppAlertGlassEnabled"]);
+    if (!enabled || !glassEnabled || !appAlertsEnabled) { FABLERestoreAlertAppearance(self.view); return; }
+    if (!objc_getAssociatedObject(self.view,&kFABLEOriginalAlertAppearanceKey)) {
+        NSInteger curve=0;
+        if (@available(iOS 13.0, *)) curve=(NSInteger)self.view.layer.cornerCurve;
+        NSDictionary *original=@{
+            @"cornerRadius":@(self.view.layer.cornerRadius),
+            @"cornerCurve":@(curve),
+            @"borderWidth":@(self.view.layer.borderWidth),
+            @"borderColor":self.view.layer.borderColor?[UIColor colorWithCGColor:self.view.layer.borderColor]:(id)NSNull.null,
+            @"clipsToBounds":@(self.view.clipsToBounds)
+        };
+        objc_setAssociatedObject(self.view,&kFABLEOriginalAlertAppearanceKey,original,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
     if (@available(iOS 13.0, *)) {
         self.view.layer.cornerRadius = 25.0;
         self.view.layer.cornerCurve = kCACornerCurveContinuous;
