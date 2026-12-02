@@ -1,0 +1,38 @@
+#import "FABLEControlCentreController.h"
+#import "FABLEGlassSurface.h"
+@interface FABLEControlCentreController ()
+@property(nonatomic,strong)FABLEGlassSurface *panel;
+@property(nonatomic,strong)UIScrollView *pages;
+@property(nonatomic,strong)UIPageControl *pageControl;
+@property(nonatomic,weak)UIWindow *host;
+@property(nonatomic)NSInteger pageCount;
+@end
+@implementation FABLEControlCentreController
++ (instancetype)shared {static id x;static dispatch_once_t once;dispatch_once(&once,^{x=[self new];});return x;}
+- (void)loadView {
+ self.view=[[UIView alloc]initWithFrame:UIScreen.mainScreen.bounds];self.view.backgroundColor=[UIColor colorWithWhite:0 alpha:0.42];
+ CGFloat w=MIN(350,self.view.bounds.size.width-24),h=MIN(570,self.view.bounds.size.height-50);
+ self.panel=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake((self.view.bounds.size.width-w)/2,(self.view.bounds.size.height-h)/2,w,h)];self.panel.cornerRadius=30;self.panel.tintColor=[UIColor colorWithWhite:0.94 alpha:0.22];[self.panel applyMaterial];[self.view addSubview:self.panel];
+ UILabel *title=[[UILabel alloc]initWithFrame:CGRectMake(20,16,w-40,28)];title.text=@"Control Centre";title.font=[UIFont systemFontOfSize:21 weight:UIFontWeightBold];title.textColor=UIColor.labelColor;[self.panel addSubview:title];
+ self.pages=[[UIScrollView alloc]initWithFrame:CGRectMake(12,56,w-24,h-128)];self.pages.pagingEnabled=YES;self.pages.showsHorizontalScrollIndicator=NO;[self.panel addSubview:self.pages];
+ NSArray *symbols=@[@"wifi",@"antenna.radiowaves.left.and.right",@"airplane",@"bluetooth",@"flashlight.on.fill",@"timer",@"moon.fill",@"camera.fill",@"screen.mirroring",@"bell.slash.fill",@"sun.max.fill",@"speaker.wave.2.fill"];
+ NSArray *names=@[@"Wi-Fi",@"Cellular",@"Airplane",@"Bluetooth",@"Torch",@"Timer",@"Focus",@"Camera",@"Mirror",@"Silent",@"Brightness",@"Volume"];
+ for(int page=0;page<2;page++){
+  UIView *p=[[UIView alloc]initWithFrame:CGRectMake(page*(w-24),0,w-24,h-128)];[self.pages addSubview:p];
+  for(int j=0;j<6;j++){int idx=page*6+j;CGFloat bw=(w-48)/2.0,bh=76,x=8+(j%2)*(bw+8),y=8+(j/2)*84;
+   FABLEGlassSurface *tile=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake(x,y,bw,bh)];tile.cornerRadius=20;tile.tintColor=[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];[p addSubview:tile];
+   UIImageView *iv=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[idx]]];iv.frame=CGRectMake(14,12,22,22);iv.tintColor=[UIColor systemBlueColor];[tile addSubview:iv];
+   UILabel *l=[[UILabel alloc]initWithFrame:CGRectMake(14,43,bw-22,18)];l.text=names[idx];l.font=[UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];l.textColor=UIColor.labelColor;[tile addSubview:l];
+  }
+ }
+ self.pages.contentSize=CGSizeMake((w-24)*2,h-128);self.pageCount=2;
+ self.pageControl=[[UIPageControl alloc]initWithFrame:CGRectMake(70,h-72,w-140,22)];self.pageControl.numberOfPages=2;[self.panel addSubview:self.pageControl];[self.pages addObserver:self forKeyPath:@"contentOffset" options:NSKeyValueObservingOptionNew context:nil];
+ UIButton *add=[UIButton buttonWithType:UIButtonTypeSystem];add.frame=CGRectMake(16,h-44,w/2-22,32);[add setTitle:@"＋ Add page" forState:UIControlStateNormal];[add addTarget:self action:@selector(addPage) forControlEvents:UIControlEventTouchUpInside];[self.panel addSubview:add];
+ UIButton *close=[UIButton buttonWithType:UIButtonTypeSystem];close.frame=CGRectMake(w/2,h-44,w/2-18,32);[close setTitle:@"Done" forState:UIControlStateNormal];[close addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];[self.panel addSubview:close];
+}
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {if(object==self.pages){CGFloat page=self.pages.contentOffset.x/MAX(1,self.pages.bounds.size.width);self.pageControl.currentPage=(NSInteger)round(page);}}
+- (void)addPage {if(self.pageCount>=5)return;CGFloat w=self.pages.bounds.size.width;UIView *p=[[UIView alloc]initWithFrame:CGRectMake(self.pageCount*w,0,w,self.pages.bounds.size.height)];[self.pages addSubview:p];UILabel *hint=[[UILabel alloc]initWithFrame:CGRectMake(12,30,w-24,60)];hint.text=@"New control page\nAdd your preferred controls here.";hint.textAlignment=NSTextAlignmentCenter;hint.numberOfLines=2;hint.textColor=UIColor.secondaryLabelColor;[p addSubview:hint];self.pageCount++;self.pages.contentSize=CGSizeMake(w*self.pageCount,self.pages.bounds.size.height);self.pageControl.numberOfPages=self.pageCount;[self.pages setContentOffset:CGPointMake((self.pageCount-1)*w,0) animated:YES];}
+- (void)presentFromWindow:(UIWindow *)window {self.host=window;self.view.frame=window.bounds;[window addSubview:self.view];self.view.alpha=0;[UIView animateWithDuration:0.28 animations:^{self.view.alpha=1;}];}
+- (void)close {[self.pages removeObserver:self forKeyPath:@"contentOffset"];[UIView animateWithDuration:0.2 animations:^{self.view.alpha=0;} completion:^(BOOL f){[self.view removeFromSuperview];}];}
+- (void)dealloc { @try{[self.pages removeObserver:self forKeyPath:@"contentOffset"];}@catch(NSException *e){} }
+@end
