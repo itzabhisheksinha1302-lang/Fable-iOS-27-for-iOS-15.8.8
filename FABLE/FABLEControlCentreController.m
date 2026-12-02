@@ -1,5 +1,6 @@
 #import "FABLEControlCentreController.h"
 #import "FABLEGlassSurface.h"
+#import <AVFoundation/AVFoundation.h>
 @interface FABLEControlCentreController ()
 @property(nonatomic,strong)FABLEGlassSurface *panel;
 @property(nonatomic,strong)UIScrollView *pages;
@@ -36,7 +37,18 @@
     NSInteger index=sender.tag;
     NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"];
     NSString *key=[NSString stringWithFormat:@"ControlTile_%ld",(long)index];
-    BOOL active=![prefs boolForKey:key]; [prefs setBool:active forKey:key]; [prefs synchronize];
+    BOOL active=![prefs boolForKey:key];
+    if (index == 4) {
+        AVCaptureDevice *device = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
+        if (!device.hasTorch) return;
+        NSError *torchError = nil;
+        if ([device lockForConfiguration:&torchError]) {
+            device.torchMode = active ? AVCaptureTorchModeOn : AVCaptureTorchModeOff;
+            [device unlockForConfiguration];
+            active = device.torchActive;
+        } else { return; }
+    }
+    [prefs setBool:active forKey:key]; [prefs synchronize];
     FABLEGlassSurface *tile=(FABLEGlassSurface *)[self.pages viewWithTag:1200+index];
     if(tile){tile.tintColor=active?[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28]:[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];UIImageView *icon=(UIImageView *)[tile viewWithTag:1300+index];icon.tintColor=active?UIColor.systemBlueColor:UIColor.secondaryLabelColor;}
 }
