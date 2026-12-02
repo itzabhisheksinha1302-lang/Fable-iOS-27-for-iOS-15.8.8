@@ -10,7 +10,7 @@
 @property(nonatomic,weak)UIWindow *host;
 @property(nonatomic)NSInteger pageCount;
 - (void)configureCustomPage:(UIView *)page pageIndex:(NSInteger)pageIndex;
-- (void)buildCustomControl:(NSInteger)type slot:(NSInteger)slot page:(UIView *)page;
+- (void)buildCustomControl:(NSInteger)type shape:(NSInteger)shape slot:(NSInteger)slot page:(UIView *)page;
 - (void)addCustomControlFromButton:(UIButton *)sender;
 - (void)performCustomControl:(UIButton *)sender;
 - (void)presentTimerSetup;
@@ -53,7 +53,13 @@
     page.tag=2000+pageIndex;
     NSString *key=[NSString stringWithFormat:@"CustomControls_%ld",(long)pageIndex];
     NSArray *saved=[[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"] arrayForKey:key] ?: @[];
-    for(NSInteger slot=0;slot<saved.count;slot++) [self buildCustomControl:[saved[slot] integerValue] slot:slot page:page];
+    NSInteger gridSlot=0;
+    for(id item in saved){
+        NSInteger type=[item isKindOfClass:NSDictionary.class]?[item[@"type"] integerValue]:[item integerValue];
+        NSInteger shape=[item isKindOfClass:NSDictionary.class]?[item[@"shape"] integerValue]:0;
+        [self buildCustomControl:type shape:shape slot:gridSlot page:page];
+        gridSlot += (shape==0 || type>=2)?2:1;
+    }
     UIButton *add=[UIButton buttonWithType:UIButtonTypeSystem];
     add.frame=CGRectMake(12,page.bounds.size.height-48,page.bounds.size.width-24,36);
     [add setTitle:@"＋ Add control" forState:UIControlStateNormal];
@@ -61,24 +67,27 @@
     [add addTarget:self action:@selector(addCustomControlFromButton:) forControlEvents:UIControlEventTouchUpInside];
     [page addSubview:add];
 }
-- (void)buildCustomControl:(NSInteger)type slot:(NSInteger)slot page:(UIView *)page {
+- (void)buildCustomControl:(NSInteger)type shape:(NSInteger)shape slot:(NSInteger)slot page:(UIView *)page {
     if(slot>=6 || type<0 || type>3) return;
+    if(type>=2) shape=0;
     NSArray *symbols=@[@"flashlight.on.fill",@"timer",@"sun.max.fill",@"speaker.wave.2.fill"];
     NSArray *names=@[@"Torch",@"Timer",@"Brightness",@"Volume"];
     CGFloat bw=(page.bounds.size.width-24)/2.0;
-    CGFloat x=8+(slot%2)*(bw+8),y=8+(slot/2)*84;
-    FABLEGlassSurface *tile=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake(x,y,bw,76)];
-    tile.cornerRadius=20;tile.tintColor=[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];[page addSubview:tile];
+    CGFloat tileWidth=shape==0?page.bounds.size.width-16:72;
+    CGFloat tileHeight=shape==1?72:76;
+    CGFloat x=shape==0?8:8+(slot%2)*(bw+8),y=8+(slot/2)*84;
+    FABLEGlassSurface *tile=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake(x,y,tileWidth,tileHeight)];
+    tile.cornerRadius=shape==1?36:(shape==2?18:20);tile.tintColor=[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];[page addSubview:tile];
     UIImageView *icon=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[type]]];
-    icon.frame=CGRectMake(14,12,22,22);icon.tintColor=UIColor.systemBlueColor;[tile addSubview:icon];
-    UILabel *label=[[UILabel alloc]initWithFrame:CGRectMake(14,40,bw-22,18)];
-    label.text=names[type];label.font=[UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];label.textColor=UIColor.labelColor;[tile addSubview:label];
+    icon.frame=CGRectMake(shape==0?14:tileWidth/2-11,shape==0?12:7,22,22);icon.tintColor=UIColor.systemBlueColor;[tile addSubview:icon];
+    UILabel *label=[[UILabel alloc]initWithFrame:CGRectMake(shape==0?14:3,shape==0?40:38,tileWidth-(shape==0?22:6),18)];
+    label.text=names[type];label.font=[UIFont systemFontOfSize:shape==0?12:9 weight:UIFontWeightSemibold];label.textColor=UIColor.labelColor;label.textAlignment=shape==0?NSTextAlignmentLeft:NSTextAlignmentCenter;[tile addSubview:label];
     if(type==2){
-        UISlider *slider=[[UISlider alloc]initWithFrame:CGRectMake(12,59,bw-24,14)];
+        UISlider *slider=[[UISlider alloc]initWithFrame:CGRectMake(12,59,tileWidth-24,14)];
         slider.minimumValue=0;slider.maximumValue=1;slider.value=UIScreen.mainScreen.brightness;
         [slider addTarget:self action:@selector(changeBrightness:) forControlEvents:UIControlEventValueChanged];[tile addSubview:slider];
     } else if(type==3) {
-        MPVolumeView *volume=[[MPVolumeView alloc]initWithFrame:CGRectMake(8,57,bw-16,20)];[tile addSubview:volume];
+        MPVolumeView *volume=[[MPVolumeView alloc]initWithFrame:CGRectMake(8,57,tileWidth-16,20)];[tile addSubview:volume];
     } else {
         UIButton *tap=[UIButton buttonWithType:UIButtonTypeCustom];tap.frame=tile.bounds;tap.tag=type;tap.backgroundColor=UIColor.clearColor;
         [tap addTarget:self action:@selector(performCustomControl:) forControlEvents:UIControlEventTouchUpInside];[tile addSubview:tap];
@@ -94,9 +103,21 @@
     NSArray *names=@[@"Torch",@"Timer",@"Brightness",@"Volume"];
     for(NSInteger type=0;type<names.count;type++){
         [picker addAction:[UIAlertAction actionWithTitle:names[type] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action){
-            [saved addObject:@(type)];[prefs setObject:saved forKey:key];
-            UIView *page=[self.pages viewWithTag:2000+pageIndex];
-            [self buildCustomControl:type slot:saved.count-1 page:page];
+            UIAlertController *shapePicker=[UIAlertController alertControllerWithTitle:@"Control shape" message:(type>=2?@"Brightness and Volume use a wide tile for their sliders.":@"Choose the tile shape.") preferredStyle:UIAlertControllerStyleActionSheet];
+            NSArray *shapeNames=type>=2?@[@"Large rectangle"]:@[@"Large rectangle",@"Small circle",@"Small square"];
+            [shapeNames enumerateObjectsUsingBlock:^(NSString *shapeName, NSUInteger shapeIndex, BOOL *stop){
+                [shapePicker addAction:[UIAlertAction actionWithTitle:shapeName style:UIAlertActionStyleDefault handler:^(UIAlertAction *shapeAction){
+                    NSInteger shape=type>=2?0:(NSInteger)shapeIndex;
+                    [saved addObject:@{@"type":@(type),@"shape":@(shape)}];[prefs setObject:saved forKey:key];
+                    UIView *page=[self.pages viewWithTag:2000+pageIndex];
+                    [page.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
+                    [self configureCustomPage:page pageIndex:pageIndex];
+                }]];
+            }];
+            [shapePicker addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+            shapePicker.popoverPresentationController.sourceView=sender;
+            shapePicker.popoverPresentationController.sourceRect=sender.bounds;
+            [self.host.rootViewController presentViewController:shapePicker animated:YES completion:nil];
         }]];
     }
     [picker addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
