@@ -15,11 +15,15 @@ From the repository root:
     make clean
     make package
 
-Theos should place the generated package under:
+Theos places the generated package under:
 
-    .theos/packages/
+    packages/
 
 The package target is configured for arm64 and rootless paths.
+
+## Automated GitHub build
+
+The repository includes `.github/workflows/build.yml`. A push to `main` starts a Theos build. If it succeeds, open the repository Actions tab, open the latest “Build FABLE rootless package” run, and download the `FABLE-rootless-deb` artifact. The artifact is temporary and is not a GitHub Release.
 
 ## Install
 Transfer the generated .deb to the jailbroken iPhone and install it with Sileo. Keep a recovery method available before installing experimental SpringBoard tweaks.
