@@ -1,5 +1,8 @@
 #import "FABLECustomizerController.h"
 #import "FABLEGlassSurface.h"
+#import "FABLELockStudioController.h"
+#import "FABLEControlCentreController.h"
+#import "FABLEIntelligenceController.h"
 
 static NSString * const kFABLEPrefs = @"com.fable.ios27";
 
@@ -98,6 +101,27 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     note.textColor = UIColor.secondaryLabelColor;
     [self.scroll addSubview:note];
     y += 48;
+    UIButton *lockStudio = [UIButton buttonWithType:UIButtonTypeSystem];
+    lockStudio.frame = CGRectMake(18,y,width-36,34);
+    [lockStudio setTitle:@"Open Lock Screen Studio" forState:UIControlStateNormal];
+    [lockStudio setTitleColor:UIColor.systemBlueColor forState:UIControlStateNormal];
+    [lockStudio addTarget:self action:@selector(openLockStudio) forControlEvents:UIControlEventTouchUpInside];
+    [self.scroll addSubview:lockStudio];
+    y += 40;
+    UIButton *controlCentre = [UIButton buttonWithType:UIButtonTypeSystem];
+    controlCentre.frame = CGRectMake(18,y,width-36,34);
+    [controlCentre setTitle:@"Open Control Centre Studio" forState:UIControlStateNormal];
+    [controlCentre setTitleColor:UIColor.systemBlueColor forState:UIControlStateNormal];
+    [controlCentre addTarget:self action:@selector(openControlCentre) forControlEvents:UIControlEventTouchUpInside];
+    [self.scroll addSubview:controlCentre];
+    y += 40;
+    UIButton *intelligence = [UIButton buttonWithType:UIButtonTypeSystem];
+    intelligence.frame = CGRectMake(18,y,width-36,34);
+    [intelligence setTitle:@"Apple Intelligence & Siri" forState:UIControlStateNormal];
+    [intelligence setTitleColor:UIColor.systemBlueColor forState:UIControlStateNormal];
+    [intelligence addTarget:self action:@selector(openIntelligence) forControlEvents:UIControlEventTouchUpInside];
+    [self.scroll addSubview:intelligence];
+    y += 44;
     self.scroll.contentSize = CGSizeMake(width,y+10);
 
     UIButton *save = [UIButton buttonWithType:UIButtonTypeSystem];
@@ -149,6 +173,9 @@ static NSString * const kFABLEPrefs = @"com.fable.ios27";
     self.panel.tintColor = [UIColor colorWithWhite:0.92 alpha:self.glassTint.value];
     [self.panel applyMaterial];
 }
+- (void)openLockStudio { [[FABLELockStudioController shared] presentFromWindow:self.hostWindow]; }
+- (void)openControlCentre { [[FABLEControlCentreController shared] presentFromWindow:self.hostWindow]; }
+- (void)openIntelligence { [[FABLEIntelligenceController shared] presentFromWindow:self.hostWindow]; }
 - (void)saveSettings {
     NSUserDefaults *d = [[NSUserDefaults alloc] initWithSuiteName:kFABLEPrefs];
     [d setInteger:self.iconStyle.selectedSegmentIndex forKey:@"IconStyle"];
