@@ -38,7 +38,15 @@
     NSDictionary *info = MPNowPlayingInfoCenter.defaultCenter.nowPlayingInfo;
     NSString *title = info[MPMediaItemPropertyTitle];
     NSString *artist = info[MPMediaItemPropertyArtist];
-    if (title.length) { [self showMusicTitle:title subtitle:artist ?: @"Now Playing"]; return; }
+    MPMediaItemArtwork *artwork = info[MPMediaItemPropertyArtwork];
+    UIImage *cover = [artwork imageWithSize:CGSizeMake(56, 56)];
+    if (title.length) {
+        [self showMusicTitle:title subtitle:artist ?: @"Now Playing"];
+        self.symbolView.image = cover ?: [UIImage systemImageNamed:@"music.note"];
+        self.symbolView.layer.cornerRadius = cover ? 8.0 : 0.0;
+        self.symbolView.clipsToBounds = (cover != nil);
+        return;
+    }
     AVCaptureDevice *camera = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
     if (camera.hasTorch && camera.torchActive) { [self showStatus:@"Torch is on" symbol:@"flashlight.on.fill" duration:4.0]; return; }
     UIDevice.currentDevice.batteryMonitoringEnabled = YES;

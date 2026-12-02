@@ -9,6 +9,11 @@
 @property(nonatomic,strong)UIPageControl *pageControl;
 @property(nonatomic,weak)UIWindow *host;
 @property(nonatomic)NSInteger pageCount;
+- (void)configureCustomPage:(UIView *)page pageIndex:(NSInteger)pageIndex;
+- (void)buildCustomControl:(NSInteger)type slot:(NSInteger)slot page:(UIView *)page;
+- (void)addCustomControlFromButton:(UIButton *)sender;
+- (void)performCustomControl:(UIButton *)sender;
+- (void)presentTimerSetup;
 @end
 @implementation FABLEControlCentreController
 + (instancetype)shared {static id x;static dispatch_once_t once;dispatch_once(&once,^{x=[self new];});return x;}
@@ -37,12 +42,81 @@
    NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"com.fable.ios27"]; BOOL active=[prefs boolForKey:[NSString stringWithFormat:@"ControlTile_%d",idx]]; if(active){tile.tintColor=[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28];[tile applyMaterial];iv.tintColor=UIColor.systemBlueColor;}
   }
  }
- for(NSInteger page=2;page<savedPageCount;page++){UIView *extra=[[UIView alloc]initWithFrame:CGRectMake(page*(w-24),0,w-24,h-128)];[self.pages addSubview:extra];UILabel *hint=[[UILabel alloc]initWithFrame:CGRectMake(12,30,w-48,60)];hint.text=@"Your extra control page";hint.textAlignment=NSTextAlignmentCenter;hint.textColor=UIColor.secondaryLabelColor;[extra addSubview:hint];}
+ for(NSInteger page=2;page<savedPageCount;page++){UIView *extra=[[UIView alloc]initWithFrame:CGRectMake(page*(w-24),0,w-24,h-128)];[self.pages addSubview:extra];[self configureCustomPage:extra pageIndex:page];}
  self.pages.contentSize=CGSizeMake((w-24)*savedPageCount,h-128);self.pageCount=savedPageCount;
  self.pageControl=[[UIPageControl alloc]initWithFrame:CGRectMake(70,h-72,w-140,22)];self.pageControl.numberOfPages=savedPageCount;[self.panel addSubview:self.pageControl];[self.pages addObserver:self forKeyPath:@"contentOffset" options:NSKeyValueObservingOptionNew context:nil];
  UIButton *add=[UIButton buttonWithType:UIButtonTypeSystem];add.frame=CGRectMake(16,h-44,w/2-22,32);[add setTitle:@"＋ Add page" forState:UIControlStateNormal];[add addTarget:self action:@selector(addPage) forControlEvents:UIControlEventTouchUpInside];[self.panel addSubview:add];
  UIButton *close=[UIButton buttonWithType:UIButtonTypeSystem];close.frame=CGRectMake(w/2,h-44,w/2-18,32);[close setTitle:@"Done" forState:UIControlStateNormal];[close addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];[self.panel addSubview:close];
 }
+
+- (void)configureCustomPage:(UIView *)page pageIndex:(NSInteger)pageIndex {
+    page.tag=2000+pageIndex;
+    NSString *key=[NSString stringWithFormat:@"CustomControls_%ld",(long)pageIndex];
+    NSArray *saved=[[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"] arrayForKey:key] ?: @[];
+    for(NSInteger slot=0;slot<saved.count;slot++) [self buildCustomControl:[saved[slot] integerValue] slot:slot page:page];
+    UIButton *add=[UIButton buttonWithType:UIButtonTypeSystem];
+    add.frame=CGRectMake(12,page.bounds.size.height-48,page.bounds.size.width-24,36);
+    [add setTitle:@"＋ Add control" forState:UIControlStateNormal];
+    add.tag=pageIndex;
+    [add addTarget:self action:@selector(addCustomControlFromButton:) forControlEvents:UIControlEventTouchUpInside];
+    [page addSubview:add];
+}
+- (void)buildCustomControl:(NSInteger)type slot:(NSInteger)slot page:(UIView *)page {
+    if(slot>=6 || type<0 || type>3) return;
+    NSArray *symbols=@[@"flashlight.on.fill",@"timer",@"sun.max.fill",@"speaker.wave.2.fill"];
+    NSArray *names=@[@"Torch",@"Timer",@"Brightness",@"Volume"];
+    CGFloat bw=(page.bounds.size.width-24)/2.0;
+    CGFloat x=8+(slot%2)*(bw+8),y=8+(slot/2)*84;
+    FABLEGlassSurface *tile=[[FABLEGlassSurface alloc]initWithFrame:CGRectMake(x,y,bw,76)];
+    tile.cornerRadius=20;tile.tintColor=[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];[page addSubview:tile];
+    UIImageView *icon=[[UIImageView alloc]initWithImage:[UIImage systemImageNamed:symbols[type]]];
+    icon.frame=CGRectMake(14,12,22,22);icon.tintColor=UIColor.systemBlueColor;[tile addSubview:icon];
+    UILabel *label=[[UILabel alloc]initWithFrame:CGRectMake(14,40,bw-22,18)];
+    label.text=names[type];label.font=[UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];label.textColor=UIColor.labelColor;[tile addSubview:label];
+    if(type==2){
+        UISlider *slider=[[UISlider alloc]initWithFrame:CGRectMake(12,59,bw-24,14)];
+        slider.minimumValue=0;slider.maximumValue=1;slider.value=UIScreen.mainScreen.brightness;
+        [slider addTarget:self action:@selector(changeBrightness:) forControlEvents:UIControlEventValueChanged];[tile addSubview:slider];
+    } else if(type==3) {
+        MPVolumeView *volume=[[MPVolumeView alloc]initWithFrame:CGRectMake(8,57,bw-16,20)];[tile addSubview:volume];
+    } else {
+        UIButton *tap=[UIButton buttonWithType:UIButtonTypeCustom];tap.frame=tile.bounds;tap.tag=type;tap.backgroundColor=UIColor.clearColor;
+        [tap addTarget:self action:@selector(performCustomControl:) forControlEvents:UIControlEventTouchUpInside];[tile addSubview:tap];
+    }
+}
+- (void)addCustomControlFromButton:(UIButton *)sender {
+    NSInteger pageIndex=sender.tag;
+    NSString *key=[NSString stringWithFormat:@"CustomControls_%ld",(long)pageIndex];
+    NSUserDefaults *prefs=[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"];
+    NSMutableArray *saved=[[prefs arrayForKey:key] mutableCopy] ?: [NSMutableArray array];
+    if(saved.count>=6) return;
+    UIAlertController *picker=[UIAlertController alertControllerWithTitle:@"Add a control" message:@"Choose a working FABLE control." preferredStyle:UIAlertControllerStyleAlert];
+    NSArray *names=@[@"Torch",@"Timer",@"Brightness",@"Volume"];
+    for(NSInteger type=0;type<names.count;type++){
+        [picker addAction:[UIAlertAction actionWithTitle:names[type] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action){
+            [saved addObject:@(type)];[prefs setObject:saved forKey:key];
+            UIView *page=[self.pages viewWithTag:2000+pageIndex];
+            [self buildCustomControl:type slot:saved.count-1 page:page];
+        }]];
+    }
+    [picker addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [self.host.rootViewController presentViewController:picker animated:YES completion:nil];
+}
+- (void)performCustomControl:(UIButton *)sender {
+    if(sender.tag==1){[self presentTimerSetup];return;}
+    if(sender.tag==0){
+        AVCaptureDevice *device=[AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
+        if(!device.hasTorch)return;
+        BOOL turnOn=!device.torchActive;NSError *error=nil;
+        if([device lockForConfiguration:&error]){
+            device.torchMode=turnOn?AVCaptureTorchModeOn:AVCaptureTorchModeOff;[device unlockForConfiguration];
+            FABLEGlassSurface *tile=(FABLEGlassSurface *)sender.superview;
+            tile.tintColor=device.torchActive?[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28]:[UIColor colorWithWhite:1 alpha:0.16];
+            [tile applyMaterial];
+        }
+    }
+}
+
 - (void)changeBrightness:(UISlider *)sender { UIScreen.mainScreen.brightness = sender.value; }
 - (void)presentTimerSetup {
     UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"FABLE Timer" message:@"Enter a countdown in seconds (up to 24 hours)." preferredStyle:UIAlertControllerStyleAlert];
@@ -73,7 +147,7 @@
     if(tile){tile.tintColor=active?[UIColor colorWithRed:0.15 green:0.45 blue:0.95 alpha:0.28]:[UIColor colorWithWhite:1 alpha:0.16];[tile applyMaterial];UIImageView *icon=(UIImageView *)[tile viewWithTag:1300+index];icon.tintColor=active?UIColor.systemBlueColor:UIColor.secondaryLabelColor;}
 }
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {if(object==self.pages){CGFloat page=self.pages.contentOffset.x/MAX(1,self.pages.bounds.size.width);self.pageControl.currentPage=(NSInteger)round(page);}}
-- (void)addPage {if(self.pageCount>=5)return;CGFloat w=self.pages.bounds.size.width;UIView *p=[[UIView alloc]initWithFrame:CGRectMake(self.pageCount*w,0,w,self.pages.bounds.size.height)];[self.pages addSubview:p];UILabel *hint=[[UILabel alloc]initWithFrame:CGRectMake(12,30,w-24,60)];hint.text=@"New control page\nAdd your preferred controls here.";hint.textAlignment=NSTextAlignmentCenter;hint.numberOfLines=2;hint.textColor=UIColor.secondaryLabelColor;[p addSubview:hint];self.pageCount++;[[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"] setInteger:self.pageCount forKey:@"ControlCentrePageCount"];self.pages.contentSize=CGSizeMake(w*self.pageCount,self.pages.bounds.size.height);self.pageControl.numberOfPages=self.pageCount;[self.pages setContentOffset:CGPointMake((self.pageCount-1)*w,0) animated:YES];}
+- (void)addPage {if(self.pageCount>=5)return;CGFloat w=self.pages.bounds.size.width;UIView *p=[[UIView alloc]initWithFrame:CGRectMake(self.pageCount*w,0,w,self.pages.bounds.size.height)];[self.pages addSubview:p];[self configureCustomPage:p pageIndex:self.pageCount];self.pageCount++;[[[NSUserDefaults alloc]initWithSuiteName:@"com.fable.ios27"] setInteger:self.pageCount forKey:@"ControlCentrePageCount"];self.pages.contentSize=CGSizeMake(w*self.pageCount,self.pages.bounds.size.height);self.pageControl.numberOfPages=self.pageCount;[self.pages setContentOffset:CGPointMake((self.pageCount-1)*w,0) animated:YES];}
 - (void)presentFromWindow:(UIWindow *)window {self.host=window;self.view.frame=window.bounds;[window addSubview:self.view];self.view.alpha=0;[UIView animateWithDuration:0.28 animations:^{self.view.alpha=1;}];}
 - (void)close {[UIView animateWithDuration:0.2 animations:^{self.view.alpha=0;} completion:^(BOOL f){[self.view removeFromSuperview];}];}
 - (void)dealloc { @try{[self.pages removeObserver:self forKeyPath:@"contentOffset"];}@catch(NSException *e){} }
