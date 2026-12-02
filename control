@@ -1,0 +1,9 @@
+Package: com.fable.ios27
+Name: FABLE iOS 27
+Version: 0.1.0
+Architecture: iphoneos-arm64
+Description: iOS 27-inspired system interface for iOS 15.8.8.
+Maintainer: FABLE Project
+Author: FABLE Project
+Section: Tweaks
+Depends: mobilesubstrate
