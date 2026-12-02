@@ -28,7 +28,7 @@ The package should be generated under .theos/packages/.
 - Control Centre Studio: paged glass control preview and add-page interaction. Tiles are visual placeholders, not native controls or actions.
 - Dynamic Island: software capsule; tap displays available Now Playing metadata, torch state or charging state; long-press opens the customiser. No media transport buttons or timer/notification activity integration yet.
 - Native app UI: experimental UITabBar blur/tint and UIAlertController corner styling in selected Apple apps. Does not restyle every protected system permission sheet.
-- Intelligence: animated orb and Gemini generateContent request. User-provided API key is stored in Keychain; responses require internet access. No offline language model is bundled.
+- Intelligence: animated orb and Gemini generateContent request. User-provided API key is stored in Keychain; responses require internet access. The current request targets Gemini 3.8 Flash. No offline language model is bundled.
 
 ## Compatibility notes
 
